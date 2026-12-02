@@ -1,0 +1,60 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+ENV/
+.ipynb_checkpoints/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Data / Experiments (keep structure, ignore large generated artifacts)
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+!data/external/.gitkeep
+
+experiments/runs/*
+experiments/logs/*
+experiments/checkpoints/*
+!experiments/runs/.gitkeep
+!experiments/logs/.gitkeep
+!experiments/checkpoints/.gitkeep
+
+models/checkpoints/*
+models/exported/*
+!models/checkpoints/.gitkeep
+!models/exported/.gitkeep
+
+logs/*
+!logs/.gitkeep
+
+# Secrets / env
+.env
+.env.*
+*.key
+*.pem
+
+# Large binaries - prefer Git LFS for model weights/datasets if added
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.arrow
+*.parquet
+*.h5
+*.tar
+*.tar.gz
+*.zip
+*.7z
