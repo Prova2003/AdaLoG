@@ -1,0 +1,60 @@
+=== DATE ===
+2026-12-02:06:19 +06:00
+
+=== SYSTEM ===
+Caption     : Microsoft Windows 10 Pro
+Version     : 10.0.19045
+BuildNumber : 19045
+
+Manufacturer        : Gigabyte Technology Co., Ltd.
+Model               : Z490 UD AC
+TotalPhysicalMemory : 34274004992
+
+Name                      : Intel(R) Core(TM) i7-10700 CPU @ 2.90GHz
+NumberOfCores             : 8
+NumberOfLogicalProcessors : 16
+MaxClockSpeed             : 2904
+
+=== GPU ===
+Name          : NVIDIA GeForce RTX 3060
+AdapterRAM    : 4293918720
+DriverVersion : 32.0.16.1088
+
+=== NVIDIA-SMI ===
+Wed Dec  2 13:08:18 2026
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.88                 KMD Version: 610.88        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3060      WDDM  |   00000000:01:00.0  On |                  N/A |
+|  0%   40C    P8             12W /  170W |     444MiB /  12288MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
+=== DISK ===
+DeviceID VolumeName SizeGB FreeGB
+-------- ---------- ------ ------
+C:                  200.04   31.3
+D:                  251.07  91.17
+E:                  251.07 194.74
+
+=== PYTHON ===
+Python 3.8.5
+pip 25.0.1 from c:\users\user\anaconda3\lib\site-packages\pip (python 3.8)
+
+=== TORCH/CUDA ===
+Command: python -c "import torch; print('torch', torch.__version__); print('cuda_available', torch.cuda.is_available());print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None); print('gpu_count', torch.cuda.device_count() if torch.cuda.is_available() else 0)"
+Result:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+AttributeError: module 'torch' has no attribute '__version__'
+
+=== NVCC ===
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2022 NVIDIA Corporation
+Built on Tue_May__3_19:00:59_Pacific_Daylight_Time_2022
+Cuda compilation tools, release 11.7, V11.7.64
+Build cuda_11.7.r11.7/compiler.31294372_0
