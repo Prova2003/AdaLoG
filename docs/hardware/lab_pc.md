@@ -1,9 +1,9 @@
 # Hardware Report — Lab PC
 
 **Collected:** 2026-12-02 12:06:19 +06:00 (user-reported, run on lab PC)  
-**Updated:** 2026-12-03 (torch follow-up pasted by user)  
-**Collection method:** Individual PowerShell commands run manually on lab PC by user; raw reports saved at `docs/hardware/reports/lab_pc_hw_2026-12-02.txt` and `docs/hardware/reports/lab_pc_torch_followup_2026-12-03.txt`  
-**Status:** **Verified (core hardware/software)**; **torch install BROKEN — namespace package only, not usable for training**
+**Updated:** 2026-12-03 (torch follow-up + clean venv setup)  
+**Collection method:** Individual PowerShell commands run manually on lab PC by user; raw reports saved in `docs/hardware/reports/`  
+**Status:** **Verified (core hardware/software)**; **clean Python 3.12 + PyTorch CUDA venv VERIFIED on E:\AdaLoG** (ready for dev/training after project deps are installed)
 
 ## System
 
@@ -40,89 +40,44 @@
 
 **Important:** C: has only ~31 GB free. Datasets, checkpoints, and experiment outputs should default to **D:** or **E:**.
 
-## Python / ML Environment
+## Active Project Environment (VERIFIED 2026-12-03)
+
+**Location:** `E:\AdaLoG\AdaLoG` (repo clone) with venv at `E:\AdaLoG\.venv`  
+**Setup method:** clean `venv` (no conda). Raw log: `docs/hardware/reports/lab_pc_env_setup_2026-12-03.txt`; freeze: `docs/hardware/reports/env_lab_venv_2026-12-03.txt`.
 
 | Field | Value | Status |
 |---|---|---|
-| Active Python | 3.8.5, `C:\Users\User\anaconda3\python.exe` (conda base) | Verified |
-| pip | 25.0.1 from `c:\users\user\anaconda3\lib\site-packages\pip` (python 3.8) | Verified |
-| Conda base env | Active (`(base)` prompt) | Verified |
-| Other Python installs | Python 3.12 (`C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe`), WindowsApps python.exe, `C:\Users\User\AppData\Local\Python\bin\python.exe` | Verified (`where.exe python`) |
-| nvcc | CUDA 11.7, V11.7.64, Build cuda_11.7.r11.7/compiler.31294372_0 | Verified |
-| torch (metadata) | `pip show torch`: Version 2.4.1, BSD-3, Location `c:\users\user\anaconda3\lib\site-packages`, Requires filelock/fsspec/jinja2/networkx/sympy/typing-extensions | Verified (metadata only) |
-| torch (import) | **BROKEN** — `import torch` resolves to namespace module; `dir(torch)` only `['__doc__','__file__','__loader__','__name__','__package__','__path__','__spec__']`; no `__version__`, no CUDA API | Verified broken |
-| torchaudio (conda list) | 0.12.1+cu116 (pypi) | Metadata present; runtime unverified |
-| torchvision (conda list) | 0.13.1+cu116 (pypi) | Metadata present; runtime unverified |
-| pip warnings | `Ignoring invalid distribution -orch`; `Ignoring invalid distribution -pencv-python` in site-packages | Verified |
+| Python | 3.12.10 (`py -3.12 -m venv .venv`) | Verified |
+| pip / setuptools / wheel | pip 26.3, setuptools 84.2.1, wheel 0.48.0 | Verified |
+| PyTorch install command | `pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132` | Verified (user-run) |
+| torch | 2.15.0+cu132 | Verified |
+| torchvision | 0.29.2+cu132 | Verified |
+| torch CUDA build | 13.2 | Verified |
+| CUDA available | True | Verified |
+| GPU detected by torch | NVIDIA GeForce RTX 3060 | Verified |
+| CUDA tensor smoke test | `x=torch.rand(2,3, device='cuda'); print(x.device, x.sum().item())` -> `cuda:0 2.473562717437744` | Verified |
+| Project tooling | numpy 2.5.4, pandas 3.1.2, matplotlib 3.11.2, tqdm 4.70.1, PyYAML 6.0.4, pytest 9.2.0 | Verified (`import ... ok`) |
 
-## Torch Diagnosis (2026-12-03 follow-up)
-
-Commands/results:
+### Activation (lab PC)
 
 ```powershell
-python -c "import torch; print(torch)"
-# <module 'torch' (namespace)>
-
-python -c "import torch; print(getattr(torch,'__file__',None))"
-# (user previously ran with NONE typo; namespace-module dir indicates __file__ is None)
-
-python -c "import torch; print(dir(torch)[:40])"
-# ['__doc__', '__file__', '__loader__', '__name__', '__package__', '__path__', '__spec__']
-
-pip show torch
-# Name: torch, Version: 2.4.1, Location: c:\users\user\anaconda3\lib\site-packages
-# WARNING: Ignoring invalid distribution -orch ...
-# WARNING: Ignoring invalid distribution -pencv-python ...
-
-conda list torch
-# torch 2.4.1 pypi_0 pypi
-# torchaudio 0.12.1+cu116 pypi_0 pypi
-# torchvision 0.13.1+cu116 pypi_0 pypi
-# efficientnet-pytorch 0.7.1, googlenet-pytorch 0.3.0, resnet-pytorch 0.2.0, torchsummary 1.5.1
+cd E:\AdaLoG\AdaLoG
+..\.\.venv\Scripts\Activate.ps1
+# if needed: Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+python --version
 ```
 
-**Diagnosis (evidence-based):** PyTorch package metadata exists (pip reports torch 2.4.1 installed in conda base site-packages), but the imported `torch` module is a **namespace package** with no normal attributes (`__version__`, `cuda`, `nn`, `tensor`, etc.). This means the installation is corrupted/incomplete or shadowed in a way that leaves a namespace package import. The environment also has invalid distributions (`-orch`, `-pencv-python`) suggesting interrupted pip uninstall/install operations.
+> **Note:** The venv was created at `E:\AdaLoG\.venv` (parent of cloned repo) based on the commands run. Activate it with the correct relative path from wherever you work; confirm with `python -c "import sys; print(sys.executable)"`.
 
-**Implication:** **Do not use this environment for training.** CUDA readiness is unknown/broken. The presence of `torchvision 0.13.1+cu116` and `torchaudio 0.12.1+cu116` alongside `torch 2.4.1` also indicates a mismatched/fragile package set.
+## Old/Broken Environment (DO NOT USE)
 
-## Recommended Cleanup (to run manually on lab PC, one command at a time)
+| Field | Value | Status |
+|---|---|---|
+| Old active Python | 3.8.5, `C:\Users\User\anaconda3\python.exe` (conda base) | Verified (old) |
+| torch (old) | **BROKEN** namespace package import; metadata torch 2.4.1 pypi, torchaudio 0.12.1+cu116, torchvision 0.13.1+cu116; invalid `-orch`/`-pencv-python` distributions | Verified broken |
+| Diagnosis | `import torch` gave `<module 'torch' (namespace)>`, `dir(torch)` only namespace attrs; no `__version__`/`cuda` API | Verified |
 
-> **Do not blindly run all at once.** This is the base conda env; be careful. Prefer creating a dedicated project env after backup/confirmation.
-
-1. Inspect the torch package directory:
-```powershell
-dir C:\Users\User\anaconda3\Lib\site-packages\torch* 
-```
-```powershell
-dir C:\Users\User\anaconda3\Lib\site-packages\*orch* 
-```
-
-2. Check for invalid distribution folders:
-```powershell
-dir C:\Users\User\anaconda3\Lib\site-packages\-orch* 
-```
-```powershell
-dir C:\Users\User\anaconda3\Lib\site-packages\-pencv* 
-```
-
-3. After inspection, clean broken distributions and reinstall in a **dedicated env** (recommended) rather than repairing base in-place. Example (adjust versions after deciding):
-```powershell
-conda create -n adalog python=3.10 -y
-```
-```powershell
-conda activate adalog
-```
-```powershell
-python -m pip install --upgrade pip
-```
-```powershell
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-```
-```powershell
-python -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0))"
-```
-
-**Note:** The exact PyTorch/CUDA wheel should be chosen based on compatibility; the command above is a template, not a verified install for this machine. Verify on PyTorch official install selector before running.
+**Do not train in conda base.** Use `E:\AdaLoG\.venv`.
 
 ## Access Constraints (User-reported)
 
@@ -138,4 +93,4 @@ python -c "import torch; print(torch.__version__); print(torch.cuda.is_available
 - **Primary use:** main GPU training runs, throughput measurements, CUDA smoke tests.
 - **Constraints:** no overnight runs; checkpoint/resume required every 15-30 minutes.
 - **Storage rule:** use D: or E: for datasets/checkpoints; keep C: for OS/env only where possible.
-- **Before training:** repair/recreate ML environment; verify `torch.cuda.is_available()` and a small CUDA tensor op; do not train in current broken base env.
+- **Before training:** activate clean venv, confirm `torch.cuda.is_available()`, set checkpoint/output paths to D:/E:, record run config + git commit + seed.

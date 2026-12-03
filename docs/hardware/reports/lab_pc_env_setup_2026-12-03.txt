@@ -1,0 +1,52 @@
+=== LAB PC FRESH ENV SETUP (user-pasted) ===
+Date: 2026-12-03 (lab PC session)
+Machine: Lab PC (Z490 UD AC / RTX 3060 / Win10 Pro), user User
+Location: E:\AdaLoG
+Repo: git clone https://github.com/Prova2003/AdaLoG.git (cloned successfully)
+
+Commands and key outputs:
+
+mkdir E:\AdaLoG
+cd E:\AdaLoG
+git clone https://github.com/Prova2003/AdaLoG.git
+  -> Cloned into 'AdaLoG', 118 objects, 51.68 MiB
+
+py -3.12 --version
+  -> Python 3.12.10
+
+where.exe py
+  -> C:\Windows\py.exe
+     C:\Users\User\AppData\Local\Programs\Python\Launcher\py.exe
+     C:\Users\User\AppData\Local\Microsoft\WindowsApps\py.exe
+
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python --version
+  -> Python 3.12.10
+
+python -m pip install --upgrade pip setuptools wheel
+  -> pip 26.3, setuptools 84.2.1, wheel 0.48.0, packaging 26.4
+
+pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+  -> torch-2.15.0+cu132, torchvision-0.29.2+cu132
+  -> dependencies: filelock-4.2.4 fsspec-2026.9.0 jinja2-3.1.6 mpmath-1.3.0 networkx-3.7 numpy-2.5.4 pillow-13.0.0 sympy-1.14.0 typing-extensions-4.16.0
+
+python -c "import torch; print(torch.__version__)"
+  -> 2.15.0+cu132
+
+python -c "import torch; print('cuda_available', torch.cuda.is_available()); print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"
+  -> cuda_available True
+  -> torch_cuda 13.2
+  -> gpu NVIDIA GeForce RTX 3060
+
+python -c "import torch; x=torch.rand(2,3, device='cuda'); print(x.device, x.sum().item())"
+  -> cuda:0 2.473562717437744
+
+pip install numpy pandas matplotlib tqdm pyyaml pytest
+  -> pandas-3.1.2 matplotlib-3.11.2 tqdm-4.70.1 pyyaml-6.0.4 pytest-9.2.0 (+deps)
+
+python -c "import numpy, pandas, yaml, pytest, tqdm; print('ok')"
+  -> ok
+
+python -m pip freeze > env_lab_venv.txt
+  -> captured (see env_lab_venv.txt in this folder)

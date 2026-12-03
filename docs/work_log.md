@@ -89,6 +89,37 @@
   - Create a dedicated conda env for AdaLoG with a supported Python version and compatible PyTorch+CUDA wheel; verify `torch.cuda.is_available()` and GPU name.
   - Record exact install commands and verification output in hardware/work log before any training run.
 
+
+### 2026-12-03 14:27:00 +06:00 (approx) — Lab PC fresh env setup (E:\AdaLoG)
+
+- **Machine:** Lab PC Z490 UD AC / RTX 3060 12 GB / i7-10700 / ~32 GB RAM / Win10 Pro.
+- **Role:** Create clean, isolated ML environment for AdaLoG project (no conda base).
+- **Actions performed:**
+  - Created `E:\AdaLoG` and cloned `https://github.com/Prova2003/AdaLoG.git`.
+  - Created Python 3.12.10 venv at `E:\AdaLoG\.venv` (`py -3.12 -m venv .venv`).
+  - Upgraded pip/setuptools/wheel (pip 26.3, setuptools 84.2.1, wheel 0.48.0).
+  - Installed PyTorch CUDA wheel: `pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132`.
+  - Installed project tooling: numpy, pandas, matplotlib, tqdm, pyyaml, pytest.
+  - Ran verification commands and froze environment.
+- **Key findings (verified):**
+  - Python 3.12.10 active in venv.
+  - `torch==2.15.0+cu132`, `torchvision==0.29.2+cu132`, `torch.version.cuda==13.2`.
+  - `torch.cuda.is_available()==True`, GPU `NVIDIA GeForce RTX 3060`.
+  - CUDA smoke test: `torch.rand(2,3, device='cuda')` on `cuda:0`, sum `2.473562717437744`.
+  - Tooling imports OK (`numpy, pandas, yaml, pytest, tqdm`).
+- **Outputs/files:**
+  - `docs/hardware/reports/lab_pc_env_setup_2026-12-03.txt`
+  - `docs/hardware/reports/env_lab_venv_2026-12-03.txt`
+  - Updated `docs/hardware/lab_pc.md`, `docs/hardware/README.md`
+- **Issues/notes:**
+  - Old conda base env remains broken; do not use for training.
+  - Venv path is `E:\AdaLoG\.venv` (parent of cloned repo) — activate with correct relative path.
+  - Repo clone on lab is at `E:\AdaLoG\AdaLoG`; keep it synced with GitHub (`git pull`) before work.
+- **Next step:**
+  - Add project `requirements.txt` / `pyproject.toml` (to define) and pin/record core deps.
+  - Start Week 1 smoke test: tiny dataset, baseline model, checkpoint/resume on lab PC.
+  - When at home PC, repeat clean Python 3.12 venv setup (no conda, avoid Python 3.15 for ML).
+
 ## Template
 
 ```md
