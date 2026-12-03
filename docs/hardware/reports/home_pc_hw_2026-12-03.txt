@@ -1,0 +1,63 @@
+=== DATE ===
+2026-12-03 10:03:16 +06:00
+
+=== SYSTEM ===
+Caption     : Microsoft Windows 10 Pro
+Version     : 10.0.19045
+BuildNumber : 19045
+
+Manufacturer        : Gigabyte Technology Co., Ltd.
+Model               : H110M-DS2
+TotalPhysicalMemory : 17130000384
+
+Name                      : Intel(R) Core(TM) i3-7100 CPU @ 3.90GHz
+NumberOfCores             : 2
+NumberOfLogicalProcessors : 4
+MaxClockSpeed             : 3900
+
+=== GPU ===
+Name          : NVIDIA GeForce GTX 1660
+AdapterRAM    : (not reported)
+DriverVersion : 32.0.16.2140
+
+=== NVIDIA-SMI ===
+NVIDIA-SMI 621.40                 KMD Version: 621.40        CUDA UMD Version: 13.5
+GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC
+  0  NVIDIA GeForce GTX 1660      WDDM  |   00000000:01:00.0  On |                  N/A
+39%   41C    P0             22W /  120W |     497MiB /   6144MiB |      0%      Default
+
+=== DISK ===
+DeviceID VolumeName SizeGB FreeGB
+-------- ---------- ------ ------
+C:                  118.59  14.29
+D:                  131.84  53.18
+G:       New Volume 122.07   8.72
+H:                  128.84  111.5
+I:                   82.67  46.87
+
+=== PYTHON ===
+Python 3.15.2
+where.exe python:
+C:\Python315\python.exe
+C:\Users\Lam\AppData\Local\Programs\Python\Python312\python.exe
+C:\Users\Lam\AppData\Local\Programs\Python\Python311\python.exe
+C:\Users\Lam\AppData\Local\Programs\Python\Python313\python.exe
+C:\Users\Lam\AppData\Local\Microsoft\WindowsApps\python.exe
+
+pip 26.2.2 from C:\Python315\Lib\site-packages\pip (python 3.15)
+
+=== TORCH/CUDA ===
+Command: python -c "import torch; print('torch', torch.__version__); print('cuda_available', torch.cuda.is_available()); print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None); print('gpu_count', torch.cuda.device_count() if torch.cuda.is_available() else 0)"
+Result:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import torch; ...
+    ^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'torch'
+
+=== NVCC ===
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2026 NVIDIA Corporation
+Built on Fri_Apr_24_19:26:09_Pacific_Daylight_Time_2026
+Cuda compilation tools, release 13.3, V13.3.33
+Build cuda_13.3.r13.3/compiler.37862127_0

@@ -40,6 +40,29 @@
   - Run `git status`, add, commit initial scaffold.
   - Provide lab/home hw_extra commands and collect outputs.
 
+
+### 2026-12-03 10:03:16 +06:00 — Home PC (H110M-DS2 / Lam)
+
+- **Machine:** Gigabyte H110M-DS2, Windows 10 Pro 10.0.19045 (19045), Intel i3-7100 2C/4T @ 3.90GHz, 17,130,000,384 B (~15.95 GB) RAM, NVIDIA GeForce GTX 1660 6144 MiB (WMI 32.0.16.2140 / nvidia-smi 621.40, CUDA UMD 13.5), nvcc CUDA 13.3 V13.3.33.
+- **Role:** Home development machine (potential secondary dev/tiny pilot/debug; not assumed for main training).
+- **Actions performed:**
+  - User ran individual PowerShell hardware/env commands on home PC and pasted outputs into Command Code session.
+  - Saved raw report to `docs/hardware/reports/home_pc_hw_2026-12-03.txt`.
+  - Updated `docs/hardware/home_pc.md` with verified values.
+  - Updated `docs/hardware/README.md` machine status table.
+- **Key findings:**
+  - Disks: C: 118.59/14.29 GB, D: 131.84/53.18 GB, G: 122.07/8.72 GB (New Volume), H: 128.84/111.50 GB, I: 82.67/46.87 GB. C: and G: are low on free space.
+  - Active Python: 3.15.2 (`C:\Python315\python.exe`), pip 26.2.2. Other installs present: Python 3.12, 3.11, 3.13, WindowsApps python.exe (package states unverified).
+  - `import torch` in active Python 3.15: `ModuleNotFoundError: No module named 'torch'`.
+- **Issues/risks:**
+  - Python 3.15.2 is very new; PyTorch/tokenizer/data-package wheel compatibility must be verified before relying on it.
+  - GTX 1660 6 GB and 2C/4T CPU limit training scale; main run matrix must be sized by measured throughput.
+  - No ML-ready PyTorch environment confirmed on home PC yet.
+- **Next step:**
+  - Check whether torch/CUDA is installed in Python 3.11/3.12/3.13 on home PC (`py -3.12 -c "import torch; print(torch.__version__, torch.cuda.is_available())"` etc.).
+  - If needed, create a dedicated supported Python env (likely 3.11/3.12) for ML work; avoid installing blindly into Python 3.15 without compatibility check.
+  - Continue with lab PC torch follow-up (lab torch import gave `AttributeError: module 'torch' has no attribute '__version__'`).
+
 ## Template
 
 ```md
