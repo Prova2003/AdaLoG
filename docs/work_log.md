@@ -63,6 +63,32 @@
   - If needed, create a dedicated supported Python env (likely 3.11/3.12) for ML work; avoid installing blindly into Python 3.15 without compatibility check.
   - Continue with lab PC torch follow-up (lab torch import gave `AttributeError: module 'torch' has no attribute '__version__'`).
 
+
+### 2026-12-03 — Lab PC torch follow-up (user-pasted from lab PowerShell)
+
+- **Machine:** Lab PC Z490 UD AC / RTX 3060 12 GB / i7-10700 / ~32 GB RAM / Win10 Pro (same machine as 2026-12-02 report).
+- **Role:** Diagnose PyTorch environment for future GPU training.
+- **Actions performed:**
+  - User ran torch follow-up commands on lab PC and pasted outputs.
+  - Saved raw follow-up to `docs/hardware/reports/lab_pc_torch_followup_2026-12-03.txt`.
+  - Updated `docs/hardware/lab_pc.md` with diagnosis and cleanup recommendations.
+  - Updated `docs/hardware/README.md` status.
+- **Key findings (verified):**
+  - `import torch` returns `<module 'torch' (namespace)>`; `dir(torch)` only shows namespace attrs (`__doc__`, `__file__`, `__loader__`, `__name__`, `__package__`, `__path__`, `__spec__`) — no `__version__`, no `cuda`, no normal torch API.
+  - `pip show torch` reports torch 2.4.1 in `c:\users\user\anaconda3\lib\site-packages`.
+  - `conda list torch` shows torch 2.4.1 (pypi), torchaudio 0.12.1+cu116, torchvision 0.13.1+cu116, plus efficientnet-pytorch/googlenet-pytorch/resnet-pytorch/torchsummary.
+  - pip warnings: invalid distributions `-orch` and `-pencv-python`.
+  - Active python: `C:\Users\User\anaconda3\python.exe` (Python 3.8.5 base); other pythons present (3.12, WindowsApps, Local\Python\bin).
+- **Diagnosis:** PyTorch install is corrupted/broken (namespace-package import despite metadata present). Mismatched torch/vision/audio versions and invalid distributions indicate damaged environment. **Not usable for training.**
+- **Issues/risks:**
+  - Do not train in current conda base env.
+  - Repairing base env in-place is risky; dedicated clean env (`adalog`) is recommended.
+  - CUDA wheel selection must be verified against GPU/driver before install (template only, not verified command).
+- **Next step:**
+  - On lab PC, inspect `site-packages\torch*` and `-orch*`/`-pencv*` dirs.
+  - Create a dedicated conda env for AdaLoG with a supported Python version and compatible PyTorch+CUDA wheel; verify `torch.cuda.is_available()` and GPU name.
+  - Record exact install commands and verification output in hardware/work log before any training run.
+
 ## Template
 
 ```md

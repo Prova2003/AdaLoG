@@ -1,0 +1,52 @@
+=== LAB PC TORCH FOLLOW-UP ===
+Date captured in session: 2026-12-03 (user-pasted from lab PC PowerShell)
+
+Command: python -c "import torch; print(torch)"
+Output:
+<module 'torch' (namespace)>
+
+Command: python -c "import torch; print(getattr(torch,'__file__',NONE))"
+Output:
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+NameError: name 'NONE' is not defined
+NOTE: command had typo (NONE instead of None); not diagnostic.
+
+Command: python -c "import torch; print(dir(torch)[:40])"
+Output:
+['__doc__', '__file__', '__loader__', '__name__', '__package__', '__path__', '__spec__']
+
+Command: pip show torch
+Output:
+WARNING: Ignoring invalid distribution -orch (c:\users\user\anaconda3\lib\site-packages)
+WARNING: Ignoring invalid distribution -pencv-python (c:\users\user\anaconda3\lib\site-packages)
+Name: torch
+Version: 2.4.1
+Summary: Tensors and Dynamic neural networks in Python with strong GPU acceleration
+Home-page: https://pytorch.org/
+Author: PyTorch Team
+Author-email: packages@pytorch.org
+License: BSD-3
+Location: c:\users\user\anaconda3\lib\site-packages
+Requires: filelock, fsspec, jinja2, networkx, sympy, typing-extensions
+Required-by: efficientnet-pytorch, flopth, googlenet-pytorch, resnet-pytorch, torchaudio, torchvision
+
+Command: conda list torch
+Output:
+# packages in environment at C:\Users\User\anaconda3:
+#
+# Name                    Version                   Build  Channel
+efficientnet-pytorch      0.7.1                    pypi_0    pypi
+googlenet-pytorch         0.3.0                    pypi_0    pypi
+resnet-pytorch            0.2.0                    pypi_0    pypi
+torch                     2.4.1                    pypi_0    pypi
+torchaudio                0.12.1+cu116             pypi_0    pypi
+torchsummary              1.5.1                    pypi_0    pypi
+torchvision               0.13.1+cu116             pypi_0    pypi
+
+Command: where.exe python
+Output:
+C:\Users\User\anaconda3\python.exe
+C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe
+C:\Users\User\AppData\Local\Microsoft\WindowsApps\python.exe
+C:\Users\User\AppData\Local\Python\bin\python.exe

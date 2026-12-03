@@ -1,8 +1,9 @@
 # Hardware Report — Lab PC
 
 **Collected:** 2026-12-02 12:06:19 +06:00 (user-reported, run on lab PC)  
-**Collection method:** Individual PowerShell commands run manually on lab PC by user; raw report saved at `docs/hardware/reports/lab_pc_hw_2026-12-02.txt`  
-**Status:** **Verified (core hardware/software)**; **torch install broken/unclear** (needs follow-up)
+**Updated:** 2026-12-03 (torch follow-up pasted by user)  
+**Collection method:** Individual PowerShell commands run manually on lab PC by user; raw reports saved at `docs/hardware/reports/lab_pc_hw_2026-12-02.txt` and `docs/hardware/reports/lab_pc_torch_followup_2026-12-03.txt`  
+**Status:** **Verified (core hardware/software)**; **torch install BROKEN — namespace package only, not usable for training**
 
 ## System
 
@@ -43,44 +44,85 @@
 
 | Field | Value | Status |
 |---|---|---|
-| Python | 3.8.5 | Verified |
+| Active Python | 3.8.5, `C:\Users\User\anaconda3\python.exe` (conda base) | Verified |
 | pip | 25.0.1 from `c:\users\user\anaconda3\lib\site-packages\pip` (python 3.8) | Verified |
 | Conda base env | Active (`(base)` prompt) | Verified |
+| Other Python installs | Python 3.12 (`C:\Users\User\AppData\Local\Programs\Python\Python312\python.exe`), WindowsApps python.exe, `C:\Users\User\AppData\Local\Python\bin\python.exe` | Verified (`where.exe python`) |
 | nvcc | CUDA 11.7, V11.7.64, Build cuda_11.7.r11.7/compiler.31294372_0 | Verified |
-| torch | **Broken/unclear install** | Needs follow-up |
+| torch (metadata) | `pip show torch`: Version 2.4.1, BSD-3, Location `c:\users\user\anaconda3\lib\site-packages`, Requires filelock/fsspec/jinja2/networkx/sympy/typing-extensions | Verified (metadata only) |
+| torch (import) | **BROKEN** — `import torch` resolves to namespace module; `dir(torch)` only `['__doc__','__file__','__loader__','__name__','__package__','__path__','__spec__']`; no `__version__`, no CUDA API | Verified broken |
+| torchaudio (conda list) | 0.12.1+cu116 (pypi) | Metadata present; runtime unverified |
+| torchvision (conda list) | 0.13.1+cu116 (pypi) | Metadata present; runtime unverified |
+| pip warnings | `Ignoring invalid distribution -orch`; `Ignoring invalid distribution -pencv-python` in site-packages | Verified |
 
-## Torch Check Result (needs follow-up)
+## Torch Diagnosis (2026-12-03 follow-up)
 
-Command run:
-
-```powershell
-python -c "import torch; print('torch', torch.__version__); print('cuda_available', torch.cuda.is_available()); print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None); print('gpu_count', torch.cuda.device_count() if torch.cuda.is_available() else 0)"
-```
-
-Result:
-
-```text
-Traceback (most recent call last):
-  File "<string>", line 1, in <module>
-AttributeError: module 'torch' has no attribute '__version__'
-```
-
-**Interpretation:** `import torch` did not immediately fail, but `torch.__version__` is missing. This can indicate a broken/incomplete torch install, a local `torch.py`/`torch` folder shadowing the package, or an unusual environment state. **Do not assume PyTorch CUDA is ready for training.**
-
-### Follow-up commands to run on lab PC
+Commands/results:
 
 ```powershell
-python -c "import torch; print(torch); print(getattr(torch,'__file__',None)); print(dir(torch)[:30])"
-```
-```powershell
-python -c "import torch; print(torch.__version__)"
-```
-```powershell
+python -c "import torch; print(torch)"
+# <module 'torch' (namespace)>
+
+python -c "import torch; print(getattr(torch,'__file__',None))"
+# (user previously ran with NONE typo; namespace-module dir indicates __file__ is None)
+
+python -c "import torch; print(dir(torch)[:40])"
+# ['__doc__', '__file__', '__loader__', '__name__', '__package__', '__path__', '__spec__']
+
 pip show torch
+# Name: torch, Version: 2.4.1, Location: c:\users\user\anaconda3\lib\site-packages
+# WARNING: Ignoring invalid distribution -orch ...
+# WARNING: Ignoring invalid distribution -pencv-python ...
+
+conda list torch
+# torch 2.4.1 pypi_0 pypi
+# torchaudio 0.12.1+cu116 pypi_0 pypi
+# torchvision 0.13.1+cu116 pypi_0 pypi
+# efficientnet-pytorch 0.7.1, googlenet-pytorch 0.3.0, resnet-pytorch 0.2.0, torchsummary 1.5.1
+```
+
+**Diagnosis (evidence-based):** PyTorch package metadata exists (pip reports torch 2.4.1 installed in conda base site-packages), but the imported `torch` module is a **namespace package** with no normal attributes (`__version__`, `cuda`, `nn`, `tensor`, etc.). This means the installation is corrupted/incomplete or shadowed in a way that leaves a namespace package import. The environment also has invalid distributions (`-orch`, `-pencv-python`) suggesting interrupted pip uninstall/install operations.
+
+**Implication:** **Do not use this environment for training.** CUDA readiness is unknown/broken. The presence of `torchvision 0.13.1+cu116` and `torchaudio 0.12.1+cu116` alongside `torch 2.4.1` also indicates a mismatched/fragile package set.
+
+## Recommended Cleanup (to run manually on lab PC, one command at a time)
+
+> **Do not blindly run all at once.** This is the base conda env; be careful. Prefer creating a dedicated project env after backup/confirmation.
+
+1. Inspect the torch package directory:
+```powershell
+dir C:\Users\User\anaconda3\Lib\site-packages\torch* 
 ```
 ```powershell
-conda list torch
+dir C:\Users\User\anaconda3\Lib\site-packages\*orch* 
 ```
+
+2. Check for invalid distribution folders:
+```powershell
+dir C:\Users\User\anaconda3\Lib\site-packages\-orch* 
+```
+```powershell
+dir C:\Users\User\anaconda3\Lib\site-packages\-pencv* 
+```
+
+3. After inspection, clean broken distributions and reinstall in a **dedicated env** (recommended) rather than repairing base in-place. Example (adjust versions after deciding):
+```powershell
+conda create -n adalog python=3.10 -y
+```
+```powershell
+conda activate adalog
+```
+```powershell
+python -m pip install --upgrade pip
+```
+```powershell
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+```
+```powershell
+python -c "import torch; print(torch.__version__); print(torch.cuda.is_available()); print(torch.cuda.get_device_name(0))"
+```
+
+**Note:** The exact PyTorch/CUDA wheel should be chosen based on compatibility; the command above is a template, not a verified install for this machine. Verify on PyTorch official install selector before running.
 
 ## Access Constraints (User-reported)
 
@@ -96,4 +138,4 @@ conda list torch
 - **Primary use:** main GPU training runs, throughput measurements, CUDA smoke tests.
 - **Constraints:** no overnight runs; checkpoint/resume required every 15-30 minutes.
 - **Storage rule:** use D: or E: for datasets/checkpoints; keep C: for OS/env only where possible.
-- **Before training:** fix/verify PyTorch CUDA install and run a CUDA smoke test.
+- **Before training:** repair/recreate ML environment; verify `torch.cuda.is_available()` and a small CUDA tensor op; do not train in current broken base env.
