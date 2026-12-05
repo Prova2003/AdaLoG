@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "smoke_test": true,
+  "synthetic_data": true,
+  "timestamp": "2026-12-05T05:52:22.651352+06:00",
+  "machine_id": "lab_pc",
+  "git_commit": "5dd3d42",
+  "device": "cuda",
+  "torch": {
+    "available": true,
+    "version": "2.15.0+cu132",
+    "cuda_available": true,
+    "cuda_version": "13.2",
+    "device_count": 1,
+    "device_name_0": "NVIDIA GeForce RTX 3060",
+    "total_memory_gb_0": 12.0
+  },
+  "steps_completed": 60,
+  "first_loss": 5.712255001068115,
+  "last_loss": 5.577459335327148,
+  "eval_loss": 5.563082218170166,
+  "eval_perplexity": 260.624902426475,
+  "loss_decreased": true,
+  "checkpoint_path": "E:\\AdaLoG\\runs\\smoke_2026-12-05\\checkpoints\\last.pt",
+  "checkpoint_exists": true,
+  "checkpoint_size_mb": 3.908,
+  "resume_forward_loss": 5.563082218170166,
+  "resume_loss_matches": true,
+  "notes": "Synthetic random-token smoke test only; verifies plumbing, not quality."
+}

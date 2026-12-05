@@ -165,6 +165,17 @@
 - **Notes:** All smoke scripts use synthetic random tokens — plumbing verification only, no research claims. Scripts run only on lab/home PC.
 - **Next step:** Push to GitHub; user runs lab runbook (`docs/runbooks/lab_session1_smoke.md`) on Lab PC and pastes outputs; record evidence in `docs/worklog/evidence/`.
 
+### 2026-12-05 11:52:22 +06:00 — Lab PC session 1: env check + smoke test PASSED
+
+- **Machine:** Lab PC (RTX 3060 12 GB), repo `E:\AdaLoG\AdaLoG`, venv `E:\AdaLoG\.venv`.
+- **Commands run (user):** `git pull` (6d4e08b..5dd3d42); `scripts/env_check.py`; `scripts/smoke_toy_train.py`.
+- **Verified results:**
+  - env_check: Python 3.12.10, torch 2.15.0+cu132, CUDA available, torch_cuda 13.2, GPU NVIDIA GeForce RTX 3060, git 5dd3d42.
+  - smoke_toy_train (synthetic random tokens, 60 steps): device cuda, first_loss 5.7123, last_loss 5.5775, loss_decreased true, checkpoint saved (3.908 MB), resume_forward_loss == eval_loss (matches true).
+- **Meaning:** Week-1 plumbing gate (train + eval + checkpoint + resume) verified on main GPU machine. Synthetic data only — no research claims.
+- **Evidence saved:** `docs/worklog/evidence/2026-12-05_lab_session1/` (smoke_result.json, env_check_summary.md).
+- **Next step:** Implement real-data baseline (M0 full causal) with tiny real dataset; then M1-M4. Scripts to be created on laptop and pushed; run on lab PC.
+
 ## Template
 
 ```md
