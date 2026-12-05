@@ -120,6 +120,33 @@
   - Start Week 1 smoke test: tiny dataset, baseline model, checkpoint/resume on lab PC.
   - When at home PC, repeat clean Python 3.12 venv setup (no conda, avoid Python 3.15 for ML).
 
+
+### 2026-12-05 09:22:00 +06:00 (approx) — Home PC fresh env setup (H:\AdaLoG)
+
+- **Machine:** Home PC H110M-DS2 / GTX 1660 6 GB / i3-7100 2C/4T / ~16 GB RAM / Win10 Pro.
+- **Role:** Create clean, isolated ML environment for AdaLoG project (no conda, no Python 3.15).
+- **Actions performed:**
+  - Created `H:\AdaLoG` and cloned `https://github.com/Prova2003/AdaLoG.git`.
+  - Created Python 3.12.3 venv at `H:\AdaLoG\.venv` (`py -3.12 -m venv .venv`).
+  - Upgraded pip/setuptools/wheel (pip 26.3, setuptools 84.2.1, wheel 0.48.0).
+  - Installed PyTorch CUDA wheel: `pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132`.
+  - Installed project tooling: numpy, pandas, matplotlib, tqdm, pyyaml, pytest.
+  - Ran verification commands.
+- **Key findings (verified):**
+  - Python 3.12.3 active in venv.
+  - `torch==2.15.0+cu132`, `torchvision==0.29.2+cu132`.
+  - CUDA smoke test passed: `torch.rand(2,3, device='cuda')` -> `cuda:0 3.668225049972534`.
+  - Tooling imports OK (`numpy, pandas, yaml, pytest, tqdm`).
+- **Issues/notes:**
+  - The `cuda_available`/`torch_cuda`/GPU-name info command was pasted with an indentation error and did not execute cleanly; needs one clean rerun.
+  - Venv path is `H:\AdaLoG\.venv` (parent of cloned repo) — activate with correct relative path.
+  - Home clone is at `H:\AdaLoG\AdaLoG`; keep synced with GitHub (`git pull`) before work.
+  - Do not use Python 3.15 for ML on this machine.
+- **Next step:**
+  - On home PC, rerun: `python -c "import torch; print('cuda_available', torch.cuda.is_available()); print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"` and paste output.
+  - Commit/paste `env_home_venv.txt` into repo when convenient.
+  - Pull latest repo docs on home PC (`git pull` in `H:\AdaLoG\AdaLoG`).
+
 ## Template
 
 ```md
