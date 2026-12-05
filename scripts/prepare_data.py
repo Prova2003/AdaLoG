@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 
 import torch
+from tqdm import tqdm
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -39,7 +40,15 @@ def download(url: str, dest: Path) -> None:
     print(f"downloading {url} -> {dest}")
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=120) as r:
-        dest.write_bytes(r.read())
+        total = int(r.headers.get("Content-Length", 0))
+        with tqdm(total=total, unit="B", unit_scale=True, desc=dest.name) as bar:
+            with dest.open("wb") as f:
+                while True:
+                    chunk = r.read(65536)
+                    if not chunk:
+                        break
+                    f.write(chunk)
+                    bar.update(len(chunk))
 
 
 def main() -> None:

@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import yaml
+from tqdm import tqdm
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -176,26 +177,30 @@ def main() -> None:
     losses = []
     step = 0
     bi = 0
-    while step < steps:
-        x = train_batches[bi % len(train_batches)].to(device)
-        bi += 1
-        logits = model(x)
-        loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        opt.step()
-        step += 1
-        losses.append(float(loss.item()))
-        row = {"step": step, "train_loss": float(loss.item()), "timestamp": utc_now()}
-        if step % eval_every == 0 or step == steps:
-            el, pp = evaluate()
-            row["eval_loss"] = el
-            row["eval_ppl"] = pp
-        with metrics_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(row) + "\n")
-        if step % 10 == 0 or step == 1 or step == steps:
-            print(json.dumps(row))
+    with tqdm(total=steps, desc="train", unit="step") as bar:
+        while step < steps:
+            x = train_batches[bi % len(train_batches)].to(device)
+            bi += 1
+            logits = model(x)
+            loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            step += 1
+            losses.append(float(loss.item()))
+            row = {"step": step, "train_loss": float(loss.item()), "timestamp": utc_now()}
+            if step % eval_every == 0 or step == steps:
+                el, pp = evaluate()
+                row["eval_loss"] = el
+                row["eval_ppl"] = pp
+            with metrics_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row) + "\n")
+            postfix = {"loss": f"{row['train_loss']:.4f}"}
+            if "eval_ppl" in row:
+                postfix["ppl"] = f"{row['eval_ppl']:.2f}"
+            bar.set_postfix(postfix)
+            bar.update(1)
 
     ckpt_path = ckpt_dir / f"step{step}.pt"
     torch.save(

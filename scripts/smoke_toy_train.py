@@ -18,6 +18,7 @@ from pathlib import Path
 import torch
 import torch.nn as nn
 import yaml
+from tqdm import tqdm
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -112,26 +113,27 @@ def main() -> None:
     losses = []
     step = 0
     it = iter(batches())
-    while step < steps:
-        try:
-            x = next(it)
-        except StopIteration:
-            it = iter(batches())
-            x = next(it)
-        x = x.to(device)
-        logits = model(x)
-        loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
-        opt.zero_grad(set_to_none=True)
-        loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
-        opt.step()
-        step += 1
-        losses.append(float(loss.item()))
-        row = {"step": step, "train_loss": float(loss.item()), "timestamp": utc_now()}
-        with metrics_path.open("a", encoding="utf-8") as fh:
-            fh.write(json.dumps(row) + "\n")
-        if step % 10 == 0 or step == 1 or step == steps:
-            print(json.dumps(row))
+    with tqdm(total=steps, desc="train", unit="step") as bar:
+        while step < steps:
+            try:
+                x = next(it)
+            except StopIteration:
+                it = iter(batches())
+                x = next(it)
+            x = x.to(device)
+            logits = model(x)
+            loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+            step += 1
+            losses.append(float(loss.item()))
+            row = {"step": step, "train_loss": float(loss.item()), "timestamp": utc_now()}
+            with metrics_path.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row) + "\n")
+            bar.set_postfix({"loss": f"{row['train_loss']:.4f}"})
+            bar.update(1)
 
     model.eval()
     with torch.no_grad():
