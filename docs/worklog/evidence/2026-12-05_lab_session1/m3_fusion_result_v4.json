@@ -1,0 +1,32 @@
+{
+  "model": "fusion",
+  "status": "ok",
+  "timestamp": "2026-12-05T06:58:09.856608+06:00",
+  "machine_id": "lab_pc",
+  "git_commit": "1390bda",
+  "device": "cuda",
+  "n_params": 6517760,
+  "steps_completed": 500,
+  "seq_len": 256,
+  "batch_size": 32,
+  "first_loss": 5.804182529449463,
+  "last_loss": 1.8427523374557495,
+  "final_eval_loss": 1.686958384513855,
+  "final_eval_ppl": 5.403021772253225,
+  "loss_decreased": true,
+  "wall_seconds": 96.31,
+  "steps_per_second": 5.191,
+  "tokens_per_second": 42528.8,
+  "peak_vram_mb": 2024.22,
+  "checkpoint_path": "E:\\AdaLoG\\runs\\m3_2026-12-05_v4\\checkpoints\\step500.pt",
+  "checkpoint_exists": true,
+  "resume_forward_loss": 1.6955904960632324,
+  "selection": "topk",
+  "routing_eval": {
+    "frac_global": 0.199951171875,
+    "gate_mean": 0.13558151870965957,
+    "b_th": 0.15228411207596462,
+    "per_layer_frac_global": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+    "per_layer_gate_mean": [0.0947, 0.0966, 0.0946, 0.1856, 0.2398, 0.1021]
+  }
+}

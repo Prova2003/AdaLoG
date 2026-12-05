@@ -220,6 +220,14 @@
 - **CPU sanity (synthetic, 300 steps):** all 5 variants exit 0; fusion/hobr frac_global exactly 0.203125 (=13/64); gate_mean ~0.47-0.54.
 - **Next step:** User reruns m3/m4 on Lab PC; expect exact frac 0.2 per layer and stable ppl.
 
+### 2026-12-05 13:15:00 +06:00 (approx) — Lab PC: top-k v4 results (stable routers)
+
+- **Machine:** Lab PC, git 1390bda.
+- **Results (eval ppl):** M3 fusion top-k 5.403 (frac exactly 0.2/layer; gate_mean layers [0.095,0.097,0.095,0.186,0.240,0.102]); M4 HOBR top-k 5.601 (frac exactly 0.2/layer; gate_mean [0.431,0.394,0.169,0.364,0.459,0.454]). Both stable, loss decreasing, checkpoints ok.
+- **Meaning:** Top-k fixed the instability. HOBR improved 7.64 (v3) -> 5.60 (v4) and now beats full attention (6.23) at 20% global budget; fusion remains best (5.40). Early layers route less globally (low gate scores) in fusion.
+- **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/m{3,4}_*_v4.json`; `reports/pilot_2026-12-05.md` updated (v4 table + version history).
+- **Next step:** Longer run matrix (2000 steps x 2 seeds, M0/M1/M3/M4) on Lab PC.
+
 ## Template
 
 ```md

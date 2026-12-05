@@ -1,0 +1,32 @@
+{
+  "model": "hobr",
+  "status": "ok",
+  "timestamp": "2026-12-05T06:59:31.686461+06:00",
+  "machine_id": "lab_pc",
+  "git_commit": "1390bda",
+  "device": "cuda",
+  "n_params": 6517760,
+  "steps_completed": 500,
+  "seq_len": 256,
+  "batch_size": 32,
+  "first_loss": 5.80348014831543,
+  "last_loss": 1.8806110620498657,
+  "final_eval_loss": 1.7228839635848998,
+  "final_eval_ppl": 5.600657287296044,
+  "loss_decreased": true,
+  "wall_seconds": 63.89,
+  "steps_per_second": 7.826,
+  "tokens_per_second": 64106.8,
+  "peak_vram_mb": 2094.84,
+  "checkpoint_path": "E:\\AdaLoG\\runs\\m4_2026-12-05_v4\\checkpoints\\step500.pt",
+  "checkpoint_exists": true,
+  "resume_forward_loss": 1.7240225076675415,
+  "selection": "topk",
+  "routing_eval": {
+    "frac_global": 0.199951171875,
+    "gate_mean": 0.37836602330207825,
+    "b_th": 0.7425122678279876,
+    "per_layer_frac_global": [0.2, 0.2, 0.2, 0.2, 0.2, 0.2],
+    "per_layer_gate_mean": [0.4305, 0.3936, 0.1687, 0.3642, 0.4592, 0.454]
+  }
+}
