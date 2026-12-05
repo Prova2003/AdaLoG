@@ -34,6 +34,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--out-dir", required=True)
     p.add_argument("--device", default=None)
     p.add_argument("--steps", type=int, default=None)
+    p.add_argument("--seed", type=int, default=None)
     p.add_argument("--repo-root", default=str(REPO_ROOT))
     return p.parse_args()
 
@@ -84,6 +85,9 @@ def main() -> None:
     with open(args.config, encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
     seed = int(cfg["experiment"]["seed"])
+    if args.seed is not None:
+        seed = int(args.seed)
+        cfg["experiment"]["seed"] = seed
     seed_all(seed)
 
     device = pick_device(args.device or cfg["training"].get("device", "auto"))
