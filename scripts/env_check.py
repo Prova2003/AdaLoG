@@ -7,7 +7,12 @@ Usage (run on lab/home PC, not laptop):
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
 
 from src.utils.common import ensure_dir, git_commit_short, machine_info, torch_info, utc_now, write_json
 
