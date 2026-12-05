@@ -1,0 +1,12 @@
+# AdaLoG project dependencies
+# Install PyTorch separately using the official selector for the target machine/CUDA.
+# https://pytorch.org/get-started/locally/
+# Lab/Home verified command (2026-12-03/05, CUDA 13.2 driver, RTX 3060/GTX 1660):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu132
+
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+PyYAML>=6.0
+pytest>=8.0
+tqdm>=4.66

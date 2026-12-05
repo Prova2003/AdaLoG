@@ -1,0 +1,25 @@
+# AdaLoG smoke-test config (synthetic data - plumbing check only, NOT a research run)
+experiment:
+  name: smoke_toy_train
+  seed: 42
+  notes: "Synthetic random-token smoke test. Verifies train/checkpoint/resume plumbing only."
+
+model:
+  vocab_size: 256
+  d_model: 128
+  n_heads: 4
+  n_layers: 2
+  d_ff: 256
+  max_seq_len: 64
+  dropout: 0.0
+
+training:
+  batch_size: 16
+  steps: 60
+  eval_every: 20
+  lr: 0.003
+  weight_decay: 0.01
+  device: auto
+
+data:
+  type: synthetic_random_tokens

@@ -39,6 +39,10 @@ models/exported/*
 logs/*
 !logs/.gitkeep
 
+# Local run outputs (scripts write evidence into docs/worklog/evidence/ when committing)
+runs/
+outputs/
+
 # Secrets / env
 .env
 .env.*

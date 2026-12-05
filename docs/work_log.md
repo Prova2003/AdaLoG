@@ -149,6 +149,22 @@
   - Optionally commit `env_home_venv.txt` from home PC (or paste contents for laptop-side commit/push).
   - When ready, start Week 1 smoke-test work on Lab PC (primary) / Home PC (secondary) using the verified venvs.
 
+### 2026-12-05 11:12:20 +06:00 — Laptop (docs/scripts creation for Lab/Home run)
+
+- **Machine:** Laptop (HP EliteBook 830 G5; used for repo authoring only, no GPU runs here).
+- **Role:** Create reproducible scripts/configs/runbooks; push to GitHub so Lab/Home PCs pull and run.
+- **User-confirmed workflow:** all project scripts created on laptop, pushed to GitHub; user pulls on lab/home PC and runs them with provided commands. Session start: user states which PC is in use. Lab PC = main runs; Home PC = small verification only.
+- **Actions performed:**
+  - Created `requirements.txt` (torch installed separately via official selector; other deps listed).
+  - Created `src/utils/common.py` (json/seed/checkpoint/meta helpers).
+  - Created `scripts/env_check.py` (machine/torch/CUDA + pip freeze evidence).
+  - Created `scripts/smoke_toy_train.py` (Week-1 gate: synthetic-data tiny causal LM; train/eval/checkpoint/resume, result.json).
+  - Created `configs/smoke_toy.yaml` (synthetic smoke config).
+  - Created `docs/runbooks/lab_session1_smoke.md` and `docs/runbooks/home_session1_smoke.md`.
+  - Updated `.gitignore` (ignore runs/ outputs/), `scripts/README.md`.
+- **Notes:** All smoke scripts use synthetic random tokens — plumbing verification only, no research claims. Scripts run only on lab/home PC.
+- **Next step:** Push to GitHub; user runs lab runbook (`docs/runbooks/lab_session1_smoke.md`) on Lab PC and pastes outputs; record evidence in `docs/worklog/evidence/`.
+
 ## Template
 
 ```md
