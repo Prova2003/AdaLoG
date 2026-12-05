@@ -1,0 +1,58 @@
+{
+  "matrix": "2000-step x 2-seed comparison (WikiText-2 char, seq 256, batch 32, lr 0.001, wd 0.01)",
+  "machine": "lab_pc",
+  "git_commit": "d391825",
+  "date": "2026-12-05",
+  "runs": [
+    {
+      "model": "full", "seed": 42, "final_eval_loss": 1.2703364372253418, "final_eval_ppl": 3.5620507672605157,
+      "wall_seconds": 163.01, "tokens_per_second": 100508.3, "peak_vram_mb": 1362.26,
+      "checkpoint": "E:\\AdaLoG\\runs\\m0_long_s42\\checkpoints\\step2000.pt", "routing": {}
+    },
+    {
+      "model": "local", "seed": 42, "final_eval_loss": 1.2343791484832765, "final_eval_ppl": 3.436244460721213,
+      "wall_seconds": 160.35, "tokens_per_second": 102173.7, "peak_vram_mb": 1362.26,
+      "checkpoint": "E:\\AdaLoG\\runs\\m1_long_s42\\checkpoints\\step2000.pt", "routing": {}
+    },
+    {
+      "model": "fusion", "seed": 42, "final_eval_loss": 1.232948613166809, "final_eval_ppl": 3.4313323060072336,
+      "wall_seconds": 384.39, "tokens_per_second": 42623.6, "peak_vram_mb": 2024.22,
+      "checkpoint": "E:\\AdaLoG\\runs\\m3_long_s42\\checkpoints\\step2000.pt",
+      "routing": {"frac_global": 0.199951171875, "gate_mean": 0.11752880240480106,
+                  "per_layer_gate_mean": [0.0737, 0.0965, 0.1055, 0.1403, 0.1698, 0.1194]}
+    },
+    {
+      "model": "hobr", "seed": 42, "final_eval_loss": 1.255477738380432, "final_eval_ppl": 3.5095146037340346,
+      "wall_seconds": 256.3, "tokens_per_second": 63924.9, "peak_vram_mb": 2094.84,
+      "checkpoint": "E:\\AdaLoG\\runs\\m4_long_s42\\checkpoints\\step2000.pt",
+      "routing": {"frac_global": 0.199951171875, "gate_mean": 0.4636802420951426,
+                  "per_layer_gate_mean": [0.0051, 0.8207, 0.0443, 0.6423, 0.685, 0.5847]}
+    },
+    {
+      "model": "full", "seed": 43, "final_eval_loss": 1.282797145843506, "final_eval_ppl": 3.6067141346554616,
+      "wall_seconds": 156.56, "tokens_per_second": 104652.4, "peak_vram_mb": 1362.26,
+      "checkpoint": "E:\\AdaLoG\\runs\\m0_long_s43\\checkpoints\\step2000.pt", "routing": {}
+    },
+    {
+      "model": "local", "seed": 43, "final_eval_loss": 1.2579310655593872, "final_eval_ppl": 3.5181351614968497,
+      "wall_seconds": 157.85, "tokens_per_second": 103795.1, "peak_vram_mb": 1362.26,
+      "checkpoint": "E:\\AdaLoG\\runs\\m1_long_s43\\checkpoints\\step2000.pt", "routing": {}
+    },
+    {
+      "model": "fusion", "seed": 43, "final_eval_loss": 1.258638048171997, "final_eval_ppl": 3.5206233013169985,
+      "wall_seconds": 271.43, "tokens_per_second": 60361.6, "peak_vram_mb": 2024.22,
+      "checkpoint": "E:\\AdaLoG\\runs\\m3_long_s43\\checkpoints\\step2000.pt",
+      "routing": {"frac_global": 0.199951171875, "gate_mean": 0.11304113119840623,
+                  "per_layer_gate_mean": [0.0786, 0.1051, 0.0899, 0.1702, 0.1202, 0.1142]}
+    },
+    {
+      "model": "hobr", "seed": 43, "final_eval_loss": 1.270547866821289, "final_eval_ppl": 3.5628039698368332,
+      "wall_seconds": 251.89, "tokens_per_second": 65044.1, "peak_vram_mb": 2094.84,
+      "checkpoint": "E:\\AdaLoG\\runs\\m4_long_s43\\checkpoints\\step2000.pt",
+      "routing": {"frac_global": 0.199951171875, "gate_mean": 0.26968739125683594,
+                  "per_layer_gate_mean": [0.0006, 0.0015, 0.0368, 0.6068, 0.5967, 0.3756]}
+    }
+  ],
+  "summary_ppl_mean": {"full": 3.584, "local": 3.477, "fusion": 3.476, "hobr": 3.536},
+  "notes": "2 seeds only - no statistical significance claims. Char-level WT2, seq 256 is an easy task; differences are small."
+}

@@ -228,6 +228,15 @@
 - **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/m{3,4}_*_v4.json`; `reports/pilot_2026-12-05.md` updated (v4 table + version history).
 - **Next step:** Longer run matrix (2000 steps x 2 seeds, M0/M1/M3/M4) on Lab PC.
 
+### 2026-12-05 13:40:00 +06:00 (approx) — Lab PC: 2000-step x 2-seed comparison
+
+- **Machine:** Lab PC, git d391825.
+- **Results (mean ppl over 2 seeds):** M0 full 3.584 (3.562/3.607); M1 local 3.477 (3.436/3.518); M3 fusion 3.476 (3.431/3.521); M4 hobr 3.536 (3.510/3.563). All frac=0.2 exact for routed models.
+- **Routing patterns:** fusion gate means moderate ([0.07-0.17]); hobr layers 0-2 near-zero gate score (top-k picks 20% without learned signal there), layers 3-5 confident (0.38-0.82).
+- **Honest read:** task (char WT2, seq 256) is too easy — all variants converge close; full is worst; routers match local-only; router value not yet demonstrated. No significance claims (n=2).
+- **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/long_matrix_2000x2.json`; `reports/pilot_2026-12-05.md` updated.
+- **Next step:** harder/longer-range task where global attention matters: (a) seq 512/1024 runs, or (b) synthetic associative-recall task. Awaiting user decision.
+
 ## Template
 
 ```md
