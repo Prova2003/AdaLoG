@@ -176,6 +176,17 @@
 - **Evidence saved:** `docs/worklog/evidence/2026-12-05_lab_session1/` (smoke_result.json, env_check_summary.md).
 - **Next step:** Implement real-data baseline (M0 full causal) with tiny real dataset; then M1-M4. Scripts to be created on laptop and pushed; run on lab PC.
 
+### 2026-12-05 12:10:00 +06:00 (approx) — Laptop: implement M0-M4 shared model + training script
+
+- **Machine:** Laptop (repo authoring + CPU-only sanity checks).
+- **Actions performed:**
+  - Created `src/models/gpt.py`: shared GPT backbone with variants full/local/fixed/fusion/hobr (M0-M4). Fusion = LoGo-style gate + fusion; HOBR = hard one-branch with STE; both use adaptive threshold toward rho; per-layer routing stats (frac_global, gate_mean, b_th).
+  - Created `scripts/train_model.py`: single training loop for all variants (fair comparison); tqdm progress, eval ppl, routing stats in metrics, checkpoint/resume, throughput and peak-VRAM logging.
+  - Created `configs/m1_local.yaml`, `configs/m2_fixed.yaml`, `configs/m3_fusion.yaml`, `configs/m4_hobr.yaml`; updated `configs/m0_full.yaml` (variant field); removed superseded `scripts/train_m0.py`.
+  - CPU sanity check on laptop: all 5 variants ran (exit 0) with tiny synthetic data; checkpoint/resume ok; routing stats recorded; threshold updating confirmed (b_th moved from -5.0 toward -5.06 with frac_global=1.0 initially — progressive masking behavior as designed).
+- **Notes:** Sanity check used synthetic random tokens only (no claims). Real runs happen on lab PC.
+- **Next step:** User runs M1-M4 on Lab PC via `scripts/train_model.py`; collect results and routing stats; then Week 2/3 run matrix.
+
 ## Template
 
 ```md

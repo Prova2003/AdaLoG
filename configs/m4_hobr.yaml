@@ -1,0 +1,29 @@
+# M4 Hard One-Branch Routing (HOBR) - main hypothesis
+experiment:
+  name: m4_hobr
+  seed: 42
+  notes: "M4: learned gate routes each token to local-only OR global-only (hard). STE gradient; adaptive threshold keeps global ratio near rho."
+
+model:
+  variant: hobr
+  window: 32
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+  rho: 0.2
+  threshold_init: -5.0
+  threshold_gamma: 0.01
+
+training:
+  seq_len: 256
+  batch_size: 32
+  steps: 500
+  eval_every: 50
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/wikitext-2-char
