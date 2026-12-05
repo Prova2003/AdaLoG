@@ -1,0 +1,24 @@
+# M0 full causal attention baseline (WikiText-2, char-level)
+experiment:
+  name: m0_full_causal
+  seed: 42
+  notes: "M0 baseline: full causal attention. Real data (WikiText-2 char-level)."
+
+model:
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+
+training:
+  seq_len: 256
+  batch_size: 32
+  steps: 500
+  eval_every: 50
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/wikitext-2-char
