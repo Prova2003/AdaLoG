@@ -8,7 +8,7 @@ This folder records hardware/software environments used for the project. Every r
 |---|---|---|
 | Current laptop (this session) | `laptop_current.md` | Verified (probed 2026-12-02) |
 | Lab PC (RTX 3060) | `lab_pc.md` | Verified core HW/SW + **clean Python 3.12 venv with torch 2.15.0+cu132 CUDA verified** (2026-12-03) |
-| Home PC (GTX 1660) | `home_pc.md` | Verified core HW/SW + **clean Python 3.12 venv with torch 2.15.0+cu132 CUDA smoke test passed** (2026-12-05); one info rerun pending |
+| Home PC (GTX 1660) | `home_pc.md` | Verified core HW/SW + **clean Python 3.12 venv with torch 2.15.0+cu132 CUDA verified** (2026-12-05) |
 
 ## Collection Command (Windows PowerShell)
 

@@ -3,7 +3,7 @@
 **Collected:** 2026-12-03 10:03:16 +06:00 (user-reported, run on home PC)  
 **Updated:** 2026-12-05 (clean venv setup reported by user)  
 **Collection method:** Individual PowerShell commands run manually on home PC by user; raw reports saved in `docs/hardware/reports/`  
-**Status:** **Verified (core hardware/software)**; **clean Python 3.12 + PyTorch CUDA venv VERIFIED on H:\AdaLoG** (CUDA tensor smoke test passed; one info command needs clean rerun)
+**Status:** **Verified (core hardware/software)**; **clean Python 3.12 + PyTorch CUDA venv VERIFIED on H:\AdaLoG** (CUDA available, GPU detected, tensor smoke test passed)
 
 ## System
 
@@ -54,9 +54,9 @@
 | PyTorch install command | `pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132` | Verified (user-run) |
 | torch | 2.15.0+cu132 | Verified |
 | torchvision | 0.29.2+cu132 | Verified |
-| torch CUDA build | 13.2 | Expected from wheel; confirm with rerun command below |
-| CUDA available | **To re-confirm** (command pasted with indentation error) | Needs clean rerun |
-| GPU detected by torch | **To re-confirm** (same command) | Needs clean rerun |
+| torch CUDA build | 13.2 | Verified |
+| CUDA available | True | Verified |
+| GPU detected by torch | NVIDIA GeForce GTX 1660 | Verified |
 | CUDA tensor smoke test | `x=torch.rand(2,3, device='cuda'); print(x.device, x.sum().item())` -> `cuda:0 3.668225049972534` | Verified |
 | Project tooling | numpy 2.5.4, pandas 3.1.2, matplotlib 3.11.2, tqdm 4.70.1, PyYAML 6.0.4, pytest 9.2.0 | Verified (`import ... ok`) |
 
@@ -70,13 +70,6 @@ python -c "import sys; print(sys.executable)"
 
 > **Note:** Venv is at `H:\AdaLoG\.venv` (parent of cloned repo). Activate with correct relative path.
 
-### One clean rerun needed (paste output)
-
-The previous info command failed due to a pasted line break/indentation. Run this as one line:
-
-```powershell
-python -c "import torch; print('cuda_available', torch.cuda.is_available()); print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"
-```
 
 ## Old/Unused Python Environment (not project env)
 

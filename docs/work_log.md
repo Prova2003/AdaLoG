@@ -137,15 +137,17 @@
   - `torch==2.15.0+cu132`, `torchvision==0.29.2+cu132`.
   - CUDA smoke test passed: `torch.rand(2,3, device='cuda')` -> `cuda:0 3.668225049972534`.
   - Tooling imports OK (`numpy, pandas, yaml, pytest, tqdm`).
+- **Follow-up verification (same day, user-pasted):**
+  - `cuda_available True`, `torch_cuda 13.2`, `gpu NVIDIA GeForce GTX 1660` (clean rerun confirmed).
 - **Issues/notes:**
-  - The `cuda_available`/`torch_cuda`/GPU-name info command was pasted with an indentation error and did not execute cleanly; needs one clean rerun.
   - Venv path is `H:\AdaLoG\.venv` (parent of cloned repo) — activate with correct relative path.
   - Home clone is at `H:\AdaLoG\AdaLoG`; keep synced with GitHub (`git pull`) before work.
   - Do not use Python 3.15 for ML on this machine.
+  - `env_home_venv.txt` exists on home PC but not yet committed to repo.
 - **Next step:**
-  - On home PC, rerun: `python -c "import torch; print('cuda_available', torch.cuda.is_available()); print('torch_cuda', torch.version.cuda); print('gpu', torch.cuda.get_device_name(0) if torch.cuda.is_available() else None)"` and paste output.
-  - Commit/paste `env_home_venv.txt` into repo when convenient.
-  - Pull latest repo docs on home PC (`git pull` in `H:\AdaLoG\AdaLoG`).
+  - On home PC, `git pull` in `H:\AdaLoG\AdaLoG` to sync docs.
+  - Optionally commit `env_home_venv.txt` from home PC (or paste contents for laptop-side commit/push).
+  - When ready, start Week 1 smoke-test work on Lab PC (primary) / Home PC (secondary) using the verified venvs.
 
 ## Template
 
