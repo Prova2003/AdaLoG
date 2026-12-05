@@ -1,0 +1,29 @@
+# Associative recall: M3 fusion router (top-k)
+experiment:
+  name: assoc_fusion
+  seed: 42
+  notes: "Assoc-rec task: fusion router with top-k selection, rho=0.2. Question: can the router give queries global attention and recover recall?"
+
+model:
+  variant: fusion
+  window: 32
+  max_len: 160
+  d_model: 128
+  n_heads: 4
+  n_layers: 4
+  d_ff: 256
+  dropout: 0.0
+  rho: 0.2
+  selection: topk
+
+training:
+  seq_len: 160
+  batch_size: 64
+  steps: 2000
+  eval_every: 100
+  lr: 0.001
+  weight_decay: 0.0
+  device: auto
+
+data:
+  processed_dir: data/processed/assoc-rec

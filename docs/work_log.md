@@ -237,6 +237,13 @@
 - **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/long_matrix_2000x2.json`; `reports/pilot_2026-12-05.md` updated.
 - **Next step:** harder/longer-range task where global attention matters: (a) seq 512/1024 runs, or (b) synthetic associative-recall task. Awaiting user decision.
 
+### 2026-12-05 13:55:00 +06:00 (approx) — Laptop: assoc-recall task + seq-512 support (D019)
+
+- **Machine:** Laptop (CPU sanity only).
+- **Actions:** added `--seq-len`/`--batch-size` overrides to `train_model.py`; created `scripts/prepare_assoc.py` (MQAR-style data: n pairs + queries, unique keys, vocab/meta/pt files), `scripts/train_assoc.py` (answer-only CE loss, answer-position accuracy, tqdm, checkpoint, routing stats), `configs/assoc_{full,local,fusion,hobr}.yaml` (4 layers d=128, seq 160, window 32, rho 0.2 top-k, 2000 steps).
+- **CPU sanity (8 pairs/4 queries, 4L d=128, 2000 steps, seed 1):** full acc 0.778; local acc 0.181 (chance 0.125 — fails); fusion acc 0.403; hobr acc 0.872. HOBR recovers recall best at 20% global budget. Sanity only — single seed, tiny task.
+- **Next step:** Lab PC: (A) seq-512 WT2 matrix, (B) assoc-rec 4-model run with real task size (64 pairs/16 queries).
+
 ## Template
 
 ```md

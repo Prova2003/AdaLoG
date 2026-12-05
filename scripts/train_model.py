@@ -35,6 +35,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--device", default=None)
     p.add_argument("--steps", type=int, default=None)
     p.add_argument("--seed", type=int, default=None)
+    p.add_argument("--seq-len", type=int, default=None)
+    p.add_argument("--batch-size", type=int, default=None)
     p.add_argument("--repo-root", default=str(REPO_ROOT))
     return p.parse_args()
 
@@ -103,6 +105,11 @@ def main() -> None:
     if "max_len" not in m:
         m["max_len"] = int(cfg["training"]["seq_len"])
     t = cfg["training"]
+    if args.seq_len is not None:
+        t["seq_len"] = int(args.seq_len)
+        m["max_len"] = int(args.seq_len)
+    if args.batch_size is not None:
+        t["batch_size"] = int(args.batch_size)
     seq = int(t["seq_len"])
     batch = int(t["batch_size"])
     steps = args.steps if args.steps is not None else int(t["steps"])
