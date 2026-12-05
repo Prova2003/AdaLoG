@@ -1,0 +1,25 @@
+{
+  "matrix": "seq-512 WikiText-2 char, 2000 steps, seed 42",
+  "machine": "lab_pc",
+  "git_commit": "8f83261",
+  "date": "2026-12-05",
+  "runs": [
+    {"model": "full", "final_eval_loss": 1.276667547225952, "final_eval_ppl": 3.5846740421494916,
+     "wall_seconds": 389.29, "tokens_per_second": 84173.4, "peak_vram_mb": 3515.92,
+     "checkpoint": "E:\\AdaLoG\\runs\\m0_512_s42\\checkpoints\\step2000.pt", "routing": {}},
+    {"model": "local", "final_eval_loss": 1.2177946329116822, "final_eval_ppl": 3.379725972257398,
+     "wall_seconds": 391.5, "tokens_per_second": 83698.3, "peak_vram_mb": 3515.92,
+     "checkpoint": "E:\\AdaLoG\\runs\\m1_512_s42\\checkpoints\\step2000.pt", "routing": {}},
+    {"model": "fusion", "final_eval_loss": 1.1921741008758544, "final_eval_ppl": 3.2942354276954218,
+     "wall_seconds": 683.44, "tokens_per_second": 47945.7, "peak_vram_mb": 5681.36,
+     "checkpoint": "E:\\AdaLoG\\runs\\m3_512_s42\\checkpoints\\step2000.pt",
+     "routing": {"frac_global": 0.20001220703125, "gate_mean": 0.13197645147641499,
+                 "per_layer_gate_mean": [0.0778, 0.1093, 0.1798, 0.2293, 0.0921, 0.1035]}},
+    {"model": "hobr", "final_eval_loss": 1.2067995548248291, "final_eval_ppl": 3.3427691650842672,
+     "wall_seconds": 661.04, "tokens_per_second": 49570.2, "peak_vram_mb": 5833.06,
+     "checkpoint": "E:\\AdaLoG\\runs\\m4_512_s42\\checkpoints\\step2000.pt",
+     "routing": {"frac_global": 0.20001220703125, "gate_mean": 0.21865473802317864,
+                 "per_layer_gate_mean": [0.001, 0.0044, 0.0058, 0.1006, 0.7981, 0.4021]}}
+  ],
+  "notes": "At seq 512 routers beat local-only: fusion 3.294 < hobr 3.343 < local 3.380 < full 3.585. Single seed - no significance claim."
+}

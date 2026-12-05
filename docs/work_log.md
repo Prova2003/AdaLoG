@@ -244,6 +244,14 @@
 - **CPU sanity (8 pairs/4 queries, 4L d=128, 2000 steps, seed 1):** full acc 0.778; local acc 0.181 (chance 0.125 — fails); fusion acc 0.403; hobr acc 0.872. HOBR recovers recall best at 20% global budget. Sanity only — single seed, tiny task.
 - **Next step:** Lab PC: (A) seq-512 WT2 matrix, (B) assoc-rec 4-model run with real task size (64 pairs/16 queries).
 
+### 2026-12-05 14:30:00 +06:00 (approx) — Lab PC: seq-512 WT2 results + assoc-prep fix
+
+- **Machine:** Lab PC, git 8f83261.
+- **Seq-512 results (2000 steps, seed 42):** full 3.585; local 3.380; fusion 3.294; hobr 3.343. Routers (20% global) now BEAT local-only and full. HOBR gate pattern: layers 0-2 near-zero, layer 4 high (0.80). Peak VRAM: full/local 3.5GB, fusion 5.7GB, hobr 5.8GB.
+- **Error found:** `prepare_assoc.py` default n_keys=8 with n_pairs=64 -> ValueError (unique keys required). Fixed defaults to n_keys=64, n_values=16 (chance acc 1/16).
+- **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/seq512_s42.json`.
+- **Next step:** User reruns `prepare_assoc.py` and the 4 assoc training runs on Lab PC.
+
 ## Template
 
 ```md
