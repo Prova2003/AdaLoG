@@ -19,8 +19,8 @@ model:
 training:
   seq_len: 160
   batch_size: 64
-  steps: 2000
-  eval_every: 100
+  steps: 8000
+  eval_every: 500
   lr: 0.001
   weight_decay: 0.0
   device: auto

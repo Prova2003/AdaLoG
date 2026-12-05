@@ -252,6 +252,13 @@
 - **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/seq512_s42.json`.
 - **Next step:** User reruns `prepare_assoc.py` and the 4 assoc training runs on Lab PC.
 
+### 2026-12-05 14:45:00 +06:00 (approx) — Laptop: assoc task too hard at 2000 steps; scale up training
+
+- **Lab assoc results (2000 steps, 64 keys/16 values):** ALL variants near chance (full 0.087, local 0.090, fusion 0.088, hobr 0.086; chance 0.0625). Train loss below chance but eval loss above chance (memorization, no generalization). Task needs more training/data.
+- **Change:** assoc configs steps 2000 -> 8000, eval_every 500; prepare_assoc defaults n_train 20000 / n_valid 2000 / n_test 2000. Aggregation bug ruled out (4 layers -> 4 entries verified locally).
+- **Fallback if still failing:** regenerate with `--n-pairs 32 --n-keys 32` (easier) or larger model.
+- **Next step:** Lab rerun of prepare_assoc + 4 assoc runs (~4-7 min each).
+
 ## Template
 
 ```md

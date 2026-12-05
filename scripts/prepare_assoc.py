@@ -39,9 +39,9 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--n-queries", type=int, default=16)
     p.add_argument("--n-keys", type=int, default=64)
     p.add_argument("--n-values", type=int, default=16)
-    p.add_argument("--n-train", type=int, default=8000)
-    p.add_argument("--n-valid", type=int, default=1000)
-    p.add_argument("--n-test", type=int, default=1000)
+    p.add_argument("--n-train", type=int, default=20000)
+    p.add_argument("--n-valid", type=int, default=2000)
+    p.add_argument("--n-test", type=int, default=2000)
     p.add_argument("--seed", type=int, default=42)
     return p.parse_args()
 
