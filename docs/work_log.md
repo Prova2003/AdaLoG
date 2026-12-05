@@ -195,6 +195,15 @@
 - **CPU verification (synthetic data, 300 steps):** fusion `frac_global=0.220`, `b_th=0.66`; hobr `frac_global=0.209`, `b_th=0.66` — both near target rho=0.2. Loss decreasing, checkpoint/resume ok.
 - **Next step:** User reruns m3/m4 on Lab PC; compare final ppl + routing stats across M0-M4.
 
+### 2026-12-05 12:22:21 +06:00 — Lab PC: M0-M4 pilot results (500 steps)
+
+- **Machine:** Lab PC, git 5145d40.
+- **Results (eval ppl):** M0 full 6.227; M1 local 5.470; M2 fixed 5.515; M3 fusion 5.286 (frac_global 0.187, b_th 0.267); M4 hobr 6.114 (frac_global 0.314, b_th 0.573; layer-0 frac=1.0 collapse).
+- **Throughput:** M1 ~103.5k tok/s, M2 ~103.1k, M3 ~44.7k, M4 ~64.9k (naive two-branch compute; no speedup claim).
+- **Honest notes:** pilot scale (500 steps, 1 seed, char-level). Fusion best quality; HOBR ≈ full, needs tuning; HOBR layer-0 collapse flagged.
+- **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/m{1,2,3,4}_*.json`; report `reports/pilot_2026-12-05.md`.
+- **Next step:** decide run matrix for longer runs (2000 steps, 2 seeds); diagnose HOBR layer-0; log per-layer gate_mean (added in this commit).
+
 ## Template
 
 ```md

@@ -67,11 +67,15 @@ def aggregate_stats_all_batches(batches: list[list[dict]], variant: str) -> dict
         if vals:
             agg[key] = sum(vals) / len(vals)
     per_layer: dict[int, list[float]] = {}
+    per_layer_gate: dict[int, list[float]] = {}
     for st in batches:
         for li, s in enumerate(st):
             if "frac_global" in s:
                 per_layer.setdefault(li, []).append(s["frac_global"])
+            if "gate_mean" in s:
+                per_layer_gate.setdefault(li, []).append(s["gate_mean"])
     agg["per_layer_frac_global"] = [round(sum(v) / len(v), 4) for v in per_layer.values()]
+    agg["per_layer_gate_mean"] = [round(sum(v) / len(v), 4) for v in per_layer_gate.values()]
     return agg
 
 
