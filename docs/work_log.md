@@ -204,6 +204,14 @@
 - **Evidence:** `docs/worklog/evidence/2026-12-05_lab_session1/m{1,2,3,4}_*.json`; report `reports/pilot_2026-12-05.md`.
 - **Next step:** decide run matrix for longer runs (2000 steps, 2 seeds); diagnose HOBR layer-0; log per-layer gate_mean (added in this commit).
 
+### 2026-12-05 13:00:00 +06:00 (approx) — Laptop: docs audit + gate budget regularization (D017)
+
+- **Machine:** Laptop (CPU sanity check only).
+- **Docs audit:** work log and evidence folder current; updated stale governance docs: `decision_log.md` (added D012-D017), `open_questions.md` (Q003/Q004/Q007/Q008/Q009/Q014 answered; added Q016 HOBR layer-0, Q017 dataset), `roadmap.md` (statuses/checkboxes); saved missing M0 v2 evidence (`docs/worklog/evidence/2026-12-05_lab_session1/m0_full_result_v2.json`).
+- **Change (D017):** added gate budget regularization `lambda*(mean(p)-rho)^2` (`gate_budget_weight: 0.5` for m3/m4) to counter HOBR layer-0 gate saturation; `Block.forward` now returns gate aux tensor; training logs `gate_loss`.
+- **CPU sanity (synthetic, 300 steps, 2 layers):** fusion frac_global 0.189, gate_mean 0.213; hobr frac_global 0.238, gate_mean 0.214; all 5 variants exit 0.
+- **Next step:** User pulls and reruns m3/m4 on Lab PC; verify HOBR per-layer frac_global no longer collapses at layer 0.
+
 ## Template
 
 ```md

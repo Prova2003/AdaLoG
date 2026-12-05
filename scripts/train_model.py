@@ -130,7 +130,7 @@ def main() -> None:
         with torch.no_grad():
             for x in vb:
                 x = x.to(device)
-                logits, st = model(x)
+                logits, st, _ = model(x)
                 loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
                 total += float(loss.item()) * x.size(0)
                 count += x.size(0)
@@ -139,6 +139,9 @@ def main() -> None:
         avg = total / max(1, count)
         agg = aggregate_stats_all_batches(all_stats, m["variant"])
         return avg, math.exp(min(20.0, avg)), agg
+
+    gate_weight = float(m.get("gate_budget_weight", 0.0))
+    rho = float(m.get("rho", 0.2))
 
     model.train()
     losses = []
@@ -149,8 +152,12 @@ def main() -> None:
         while step < steps:
             x = train_batches[bi % len(train_batches)].to(device)
             bi += 1
-            logits, st = model(x)
+            logits, st, p_mean = model(x)
             loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
+            gate_loss = None
+            if p_mean is not None and gate_weight > 0.0:
+                gate_loss = gate_weight * (p_mean - rho) ** 2
+                loss = loss + gate_loss
             opt.zero_grad(set_to_none=True)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
@@ -158,6 +165,8 @@ def main() -> None:
             step += 1
             losses.append(float(loss.item()))
             row = {"step": step, "train_loss": float(loss.item()), "timestamp": utc_now()}
+            if gate_loss is not None:
+                row["gate_loss"] = float(gate_loss.item())
             if step % eval_every == 0 or step == steps:
                 el, pp, agg = evaluate()
                 row["eval_loss"] = el
@@ -186,7 +195,7 @@ def main() -> None:
     model2.eval()
     with torch.no_grad():
         xv = make_batches(valid_ids, seq, batch, torch.Generator().manual_seed(seed + 1))[0].to(device)
-        logits, _ = model2(xv)
+        logits, _, _ = model2(xv)
         resume_loss = float(loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), xv[:, 1:].reshape(-1)).item())
 
     final_el, final_pp, final_agg = evaluate()

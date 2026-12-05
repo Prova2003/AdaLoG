@@ -77,8 +77,9 @@ class Block(nn.Module):
         self.register_buffer("window_mask", wm)
         self.register_buffer("causal_mask", torch.triu(torch.ones(max_len, max_len, dtype=torch.bool), diagonal=1))
 
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, dict]:
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, dict, torch.Tensor | None]:
         stats: dict = {}
+        aux: torch.Tensor | None = None
         h = self.ln1(x)
         t = h.shape[1]
 
@@ -98,6 +99,7 @@ class Block(nn.Module):
             selected = hard.squeeze(-1).bool()
             o_global = self.attn_global(h, self.causal_mask[:t, :t])
             frac = float(hard.mean().item())
+            aux = p.mean()
 
             if self.variant == "fusion":
                 o = o_local.clone()
@@ -120,7 +122,7 @@ class Block(nn.Module):
 
         x = x + self.dropout(o)
         x = x + self.dropout(self.mlp(self.ln2(x)))
-        return x, stats
+        return x, stats, aux
 
 
 class GPT(nn.Module):
@@ -134,12 +136,18 @@ class GPT(nn.Module):
         self.ln_f = nn.LayerNorm(int(cfg["d_model"]))
         self.lm_head = nn.Linear(int(cfg["d_model"]), int(cfg["vocab_size"]), bias=False)
 
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, list[dict]]:
+    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, list[dict], torch.Tensor | None]:
         b, t = x.shape
         pos = torch.arange(t, device=x.device).unsqueeze(0)
         h = self.drop(self.tok(x) + self.pos(pos))
         stats: list[dict] = []
+        aux_sum: torch.Tensor | None = None
+        aux_count = 0
         for block in self.blocks:
-            h, st = block(h)
+            h, st, aux = block(h)
             stats.append(st)
-        return self.lm_head(self.ln_f(h)), stats
+            if aux is not None:
+                aux_sum = aux if aux_sum is None else aux_sum + aux
+                aux_count += 1
+        aux_mean = aux_sum / aux_count if aux_sum is not None else None
+        return self.lm_head(self.ln_f(h)), stats, aux_mean

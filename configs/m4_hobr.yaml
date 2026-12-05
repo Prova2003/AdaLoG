@@ -15,6 +15,7 @@ model:
   rho: 0.2
   threshold_init: -1.0
   threshold_gamma: 0.02
+  gate_budget_weight: 0.5
 
 training:
   seq_len: 256

@@ -1,6 +1,6 @@
 # Decision Log
 
-**Last updated:** 2026-12-02 12:16:42 +06:00  
+**Last updated:** 2026-12-05 13:00:00 +06:00  
 **Rule:** Every decision must have date, status, evidence, rationale, and impact. No assumptions recorded as facts.
 
 ## Status Legend
@@ -31,6 +31,12 @@
 | D009 | 2026-12-02 | Large data/checkpoints/logs ignored by git; keep configs/code/docs/small metadata tracked | Proposed | GitHub repo size and reproducibility | `.gitignore` | Need external/storage strategy for large artifacts | Assistant |
 | D010 | 2026-12-02 | Use current laptop for docs/code editing/light CPU smoke; lab RTX 3060 for main GPU runs; home GTX 1660 secondary when measured | Proposed | Hardware constraints observed | Hardware reports | Run matrix must be sized by throughput measurement | Assistant |
 | D011 | 2026-12-02 | No novelty/speedup claims without evidence | User-confirmed principle | User requested no-assumption, evidence-backed plan | User messages 2026-12-02 | All reports must include evidence and limitations | User |
+| D012 | 2026-12-03 | Use fresh Python 3.12 + venv (no conda) for all ML work | Verified | Lab conda base torch was broken (namespace import, mismatched torch/vision/audio, invalid distributions); repair in place is risky | `docs/hardware/reports/lab_pc_torch_followup_2026-12-03.txt`, env setup reports | Lab venv `E:\AdaLoG\.venv`; Home venv `H:\AdaLoG\.venv`; never use lab conda base | User+Assistant |
+| D013 | 2026-12-03 | Install torch via official wheel selector: `pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu132` | Verified | Resolves to torch 2.15.0+cu132, works on both GPUs (RTX 3060, GTX 1660) | Lab + home env setup reports, CUDA smoke tests passed | All machines use identical torch/torchvision versions | User+Assistant |
+| D014 | 2026-12-03 | Script-first workflow: all scripts/configs authored on laptop, pushed to GitHub, pulled and run on Lab/Home PC with provided commands | User-confirmed | Avoids human copy-paste errors; laptop has no dedicated GPU | User instruction 2026-12-03 | No project runs on laptop; laptop = control plane | User |
+| D015 | 2026-12-05 | Single shared training script + model module for all M0-M4 variants (fair comparison) | Verified | Same loop/data/optimizer isolates the attention-variant effect | `src/models/gpt.py`, `scripts/train_model.py`, pilot results `reports/pilot_2026-12-05.md` | Superseded `scripts/train_m0.py`; one script trains every variant via config | Assistant |
+| D016 | 2026-12-05 | Router budget control: adaptive threshold `b_th += gamma*sign(frac-rho)` with per-layer buffer | Verified | Keeps global-token fraction near target rho; initial sign bug fixed (v1 kept frac=1.0) | `src/models/gpt.py`; lab m3/m4 v2 results (frac 0.187 / 0.314) | Threshold init -1.0, gamma 0.02 for m3/m4 | Assistant |
+| D017 | 2026-12-05 | Add gate budget regularization `lambda*(mean(p)-rho)^2` to counter gate saturation (HOBR layer-0 collapse) | To test | HOBR layer 0 saturated at frac_global=1.0 despite threshold control; aux loss gives direct gradient against saturation | `reports/pilot_2026-12-05.md` (layer-0 collapse), `src/models/gpt.py` | `gate_budget_weight` config for fusion/hobr; rerun m3/m4 on lab to verify | Assistant |
 
 ## Decision Template
 
