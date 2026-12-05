@@ -58,16 +58,20 @@ def make_batches(data: torch.Tensor, seq: int, batch: int, generator: torch.Gene
     return list(xs.split(batch))
 
 
-def aggregate_stats(stats: list[dict], variant: str) -> dict:
+def aggregate_stats_all_batches(batches: list[list[dict]], variant: str) -> dict:
     if variant not in ("fusion", "hobr"):
         return {}
-    agg = {}
+    agg: dict = {}
     for key in ("frac_global", "gate_mean", "b_th"):
-        vals = [s[key] for s in stats if key in s]
+        vals = [s[key] for st in batches for s in st if key in s]
         if vals:
             agg[key] = sum(vals) / len(vals)
-    per_layer_frac = [s.get("frac_global") for s in stats]
-    agg["per_layer_frac_global"] = per_layer_frac
+    per_layer: dict[int, list[float]] = {}
+    for st in batches:
+        for li, s in enumerate(st):
+            if "frac_global" in s:
+                per_layer.setdefault(li, []).append(s["frac_global"])
+    agg["per_layer_frac_global"] = [round(sum(v) / len(v), 4) for v in per_layer.values()]
     return agg
 
 
@@ -118,7 +122,7 @@ def main() -> None:
         vb = make_batches(valid_ids, seq, batch, vg)[:5]
         total = 0.0
         count = 0
-        stats_acc: list[list[dict]] = []
+        all_stats: list[list[dict]] = []
         with torch.no_grad():
             for x in vb:
                 x = x.to(device)
@@ -126,10 +130,10 @@ def main() -> None:
                 loss = loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), x[:, 1:].reshape(-1))
                 total += float(loss.item()) * x.size(0)
                 count += x.size(0)
-                stats_acc.append(st)
+                all_stats.append(st)
         model.train()
         avg = total / max(1, count)
-        agg = aggregate_stats(stats_acc[-1], m["variant"]) if stats_acc else {}
+        agg = aggregate_stats_all_batches(all_stats, m["variant"])
         return avg, math.exp(min(20.0, avg)), agg
 
     model.train()

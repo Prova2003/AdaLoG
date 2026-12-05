@@ -187,6 +187,14 @@
 - **Notes:** Sanity check used synthetic random tokens only (no claims). Real runs happen on lab PC.
 - **Next step:** User runs M1-M4 on Lab PC via `scripts/train_model.py`; collect results and routing stats; then Week 2/3 run matrix.
 
+### 2026-12-05 12:17:52 +06:00 — Laptop: fix router threshold bug + verify routing converges
+
+- **Machine:** Laptop (CPU sanity check only).
+- **Bug found (from lab m3/m4 results):** adaptive threshold update sign was backwards, so `frac_global` stayed 1.0 and `b_th` decreased below 0 forever (threshold below 0 can never reduce selection since p in (0,1)).
+- **Fix:** `b_th += gamma * sign(frac - rho)` (raise threshold when too many global tokens); configs m3/m4: `threshold_init: -1.0`, `threshold_gamma: 0.02`. Also averaged routing stats across all eval batches instead of last batch only.
+- **CPU verification (synthetic data, 300 steps):** fusion `frac_global=0.220`, `b_th=0.66`; hobr `frac_global=0.209`, `b_th=0.66` — both near target rho=0.2. Loss decreasing, checkpoint/resume ok.
+- **Next step:** User reruns m3/m4 on Lab PC; compare final ppl + routing stats across M0-M4.
+
 ## Template
 
 ```md

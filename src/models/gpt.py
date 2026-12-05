@@ -108,7 +108,8 @@ class Block(nn.Module):
                 o = (1.0 - g) * o_local + g * o_global
 
             if self.training and self.gamma > 0.0:
-                sign = 1.0 if frac < self.rho else -1.0
+                # Too many global tokens -> raise threshold; too few -> lower it.
+                sign = 1.0 if frac > self.rho else -1.0
                 self.b_th.data += self.gamma * sign
 
             stats["frac_global"] = frac
