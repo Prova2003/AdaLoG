@@ -62,8 +62,12 @@ class Block(nn.Module):
 
         if self.variant in ("fusion", "hobr"):
             self.gate = nn.Linear(d, 1, bias=False)
-            self.register_buffer("b_th", torch.tensor(float(cfg.get("threshold_init", -5.0))))
-            self.gamma = float(cfg.get("threshold_gamma", 0.0))
+            self.selection = cfg.get("selection", "threshold")
+            if self.selection == "threshold":
+                self.register_buffer("b_th", torch.tensor(float(cfg.get("threshold_init", -5.0))))
+                self.gamma = float(cfg.get("threshold_gamma", 0.0))
+            elif self.selection != "topk":
+                raise ValueError(f"unknown selection: {self.selection}")
             self.rho = float(cfg.get("rho", 0.2))
 
         self.ln2 = nn.LayerNorm(d)
@@ -95,10 +99,26 @@ class Block(nn.Module):
         elif self.variant in ("fusion", "hobr"):
             o_local = self.attn_local(h, self.window_mask[:t, :t])
             p = torch.sigmoid(self.gate(h))  # (b, t, 1)
-            hard = (p > self.b_th).float()
+            if self.selection == "topk":
+                # Deterministic budget: exactly rho fraction of tokens get global attention.
+                b, tt, _ = p.shape
+                k = max(1, int(round(self.rho * b * tt)))
+                topk_vals, topk_idx = torch.topk(p.reshape(b * tt), k)
+                hard = torch.zeros_like(p.reshape(b * tt))
+                hard.scatter_(0, topk_idx, 1.0)
+                hard = hard.view(b, tt, 1)
+                b_th_val = float(topk_vals[-1].detach().item())
+                frac = k / (b * tt)
+            else:  # threshold
+                hard = (p > self.b_th).float()
+                frac = float(hard.mean().item())
+                if self.training and self.gamma > 0.0:
+                    # Too many global tokens -> raise threshold; too few -> lower it.
+                    sign = 1.0 if frac > self.rho else -1.0
+                    self.b_th.data += self.gamma * sign
+                b_th_val = float(self.b_th.item())
             selected = hard.squeeze(-1).bool()
             o_global = self.attn_global(h, self.causal_mask[:t, :t])
-            frac = float(hard.mean().item())
             aux = p.mean()
 
             if self.variant == "fusion":
@@ -109,14 +129,9 @@ class Block(nn.Module):
                 g = p + (hard - p).detach()  # straight-through estimator
                 o = (1.0 - g) * o_local + g * o_global
 
-            if self.training and self.gamma > 0.0:
-                # Too many global tokens -> raise threshold; too few -> lower it.
-                sign = 1.0 if frac > self.rho else -1.0
-                self.b_th.data += self.gamma * sign
-
             stats["frac_global"] = frac
             stats["gate_mean"] = float(p.mean().item())
-            stats["b_th"] = float(self.b_th.item())
+            stats["b_th"] = b_th_val
         else:
             raise ValueError(f"unknown variant: {self.variant}")
 

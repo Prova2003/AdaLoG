@@ -212,6 +212,14 @@
 - **CPU sanity (synthetic, 300 steps, 2 layers):** fusion frac_global 0.189, gate_mean 0.213; hobr frac_global 0.238, gate_mean 0.214; all 5 variants exit 0.
 - **Next step:** User pulls and reruns m3/m4 on Lab PC; verify HOBR per-layer frac_global no longer collapses at layer 0.
 
+### 2026-12-05 13:10:00 +06:00 (approx) — Laptop: switch routed models to top-k selection (D018)
+
+- **Machine:** Laptop (CPU sanity check only).
+- **Lab v3 results analyzed:** m3 fusion v3 ppl 5.288 (stable, per-layer frac ~0.13-0.20); m4 hobr v3 ppl 7.636 — WORSE than v2 (6.114), with layers 0-1 gate_mean ≈ 0.003-0.006 and frac_global 1.0 at eval. Root cause: threshold ratchet instability (gate collapse -> threshold ratchets negative -> eval selection flips to all-global).
+- **Fix (D018):** `selection: topk` — select exactly k = round(rho*B*T) tokens by gate score per layer; frac == rho by construction; threshold mode kept as ablation option. b_th logged as the k-th largest gate score.
+- **CPU sanity (synthetic, 300 steps):** all 5 variants exit 0; fusion/hobr frac_global exactly 0.203125 (=13/64); gate_mean ~0.47-0.54.
+- **Next step:** User reruns m3/m4 on Lab PC; expect exact frac 0.2 per layer and stable ppl.
+
 ## Template
 
 ```md
