@@ -259,6 +259,14 @@
 - **Fallback if still failing:** regenerate with `--n-pairs 32 --n-keys 32` (easier) or larger model.
 - **Next step:** Lab rerun of prepare_assoc + 4 assoc runs (~4-7 min each).
 
+### 2026-12-05 15:00:00 +06:00 (approx) — Laptop: routers fail MQAR at fixed budget; add progressive budget annealing
+
+- **Lab assoc v2 results (8000 steps, fixed rho=0.2 from step 0):** full acc 1.0 (solves); local acc 0.079 (chance 0.0625, fails); fusion acc 0.087; hobr acc 0.089 — BOTH ROUTERS FAIL to recover recall. Honest negative result.
+- **Root cause analysis:** with a hard 20% top-k budget from step 0, the gate gets gradients only for already-selected tokens (fusion: no gradient to unselected tokens; HOBR: weak/saturated signal). The router never discovers that queries need global attention. LoGo avoids this via progressive masking (start 100% global, tighten budget during training).
+- **Fix (D020):** progressive budget annealing — `budget_at(step)` linear from `rho_start` (1.0) to `rho` (0.2) over `rho_anneal_frac` (0.5) of steps; `model(x, budget=...)`; eval always at final rho. Enabled in `assoc_fusion.yaml`/`assoc_hobr.yaml`; WT2 m3/m4 configs unchanged (default = fixed budget) to keep the WT2 series comparable.
+- **CPU check:** code runs (32-pair task, fusion 1500 steps on CPU: still near chance — CPU run too short to be conclusive; not evidence either way).
+- **Next step:** Lab rerun assoc fusion/hobr (v3) with annealing; full/local results stand (1.0 / 0.079).
+
 ## Template
 
 ```md

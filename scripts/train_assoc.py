@@ -116,6 +116,15 @@ def main() -> None:
     eval_every = int(t.get("eval_every", 100))
     loss_positions = t.get("loss_positions", "answers")  # "answers" (default) or "all"
 
+    rho_end = float(m.get("rho", 0.2))
+    rho_start = float(m.get("rho_start", rho_end))
+    anneal_frac = float(m.get("rho_anneal_frac", 0.0))
+
+    def budget_at(step: int) -> float:
+        if anneal_frac <= 0.0 or step >= anneal_frac * steps:
+            return rho_end
+        return rho_end + (rho_start - rho_end) * (1.0 - step / (anneal_frac * steps))
+
     def answer_loss(logits: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
         # CE over answer positions only: model predicts the value at each answer slot.
         prev = torch.tensor([p - 1 for p in answer_positions], device=x.device)
@@ -138,7 +147,7 @@ def main() -> None:
         all_stats: list[list[dict]] = []
         for x in batches(valid_ids, batch)[:5]:
             x = x.to(device)
-            logits, st, _ = model(x)
+            logits, st, _ = model(x, budget=rho_end)
             ce = compute_loss(logits, x)
             total += float(ce.item()) * x.size(0)
             count += x.size(0)
@@ -162,7 +171,7 @@ def main() -> None:
         while step < steps:
             x = train_batches[bi % len(train_batches)].to(device)
             bi += 1
-            logits, st, p_mean = model(x)
+            logits, st, p_mean = model(x, budget=budget_at(step))
             loss = compute_loss(logits, x)
             opt.zero_grad(set_to_none=True)
             loss.backward()

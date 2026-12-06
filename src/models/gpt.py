@@ -81,7 +81,7 @@ class Block(nn.Module):
         self.register_buffer("window_mask", wm)
         self.register_buffer("causal_mask", torch.triu(torch.ones(max_len, max_len, dtype=torch.bool), diagonal=1))
 
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, dict, torch.Tensor | None]:
+    def forward(self, x: torch.Tensor, budget: float | None = None) -> tuple[torch.Tensor, dict, torch.Tensor | None]:
         stats: dict = {}
         aux: torch.Tensor | None = None
         h = self.ln1(x)
@@ -102,7 +102,8 @@ class Block(nn.Module):
             if self.selection == "topk":
                 # Deterministic budget: exactly rho fraction of tokens get global attention.
                 b, tt, _ = p.shape
-                k = max(1, int(round(self.rho * b * tt)))
+                rho_now = self.rho if budget is None else float(budget)
+                k = max(1, int(round(rho_now * b * tt)))
                 topk_vals, topk_idx = torch.topk(p.reshape(b * tt), k)
                 hard = torch.zeros_like(p.reshape(b * tt))
                 hard.scatter_(0, topk_idx, 1.0)
@@ -151,7 +152,7 @@ class GPT(nn.Module):
         self.ln_f = nn.LayerNorm(int(cfg["d_model"]))
         self.lm_head = nn.Linear(int(cfg["d_model"]), int(cfg["vocab_size"]), bias=False)
 
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, list[dict], torch.Tensor | None]:
+    def forward(self, x: torch.Tensor, budget: float | None = None) -> tuple[torch.Tensor, list[dict], torch.Tensor | None]:
         b, t = x.shape
         pos = torch.arange(t, device=x.device).unsqueeze(0)
         h = self.drop(self.tok(x) + self.pos(pos))
@@ -159,7 +160,7 @@ class GPT(nn.Module):
         aux_sum: torch.Tensor | None = None
         aux_count = 0
         for block in self.blocks:
-            h, st, aux = block(h)
+            h, st, aux = block(h, budget)
             stats.append(st)
             if aux is not None:
                 aux_sum = aux if aux_sum is None else aux_sum + aux
