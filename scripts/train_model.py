@@ -131,10 +131,12 @@ def main() -> None:
 
     eval_every = int(t.get("eval_every", 50))
 
-    def evaluate() -> tuple[float, float, dict]:
+    def evaluate_on(split_ids: torch.Tensor, max_batches: int | None = None) -> tuple[float, float, dict]:
         model.eval()
         vg = torch.Generator().manual_seed(seed + 1)
-        vb = make_batches(valid_ids, seq, batch, vg)[:5]
+        vb = make_batches(split_ids, seq, batch, vg)
+        if max_batches is not None:
+            vb = vb[:max_batches]
         total = 0.0
         count = 0
         all_stats: list[list[dict]] = []
@@ -150,6 +152,9 @@ def main() -> None:
         avg = total / max(1, count)
         agg = aggregate_stats_all_batches(all_stats, m["variant"])
         return avg, math.exp(min(20.0, avg)), agg
+
+    def evaluate() -> tuple[float, float, dict]:
+        return evaluate_on(valid_ids, max_batches=5)
 
     gate_weight = float(m.get("gate_budget_weight", 0.0))
     rho = float(m.get("rho", 0.2))
@@ -217,6 +222,8 @@ def main() -> None:
         resume_loss = float(loss_fn(logits[:, :-1, :].reshape(-1, logits.size(-1)), xv[:, 1:].reshape(-1)).item())
 
     final_el, final_pp, final_agg = evaluate()
+    test_ids = load_ids(data_dir, "test")
+    final_test_el, final_test_pp, _ = evaluate_on(test_ids)
 
     result = {
         "model": m["variant"],
@@ -234,6 +241,8 @@ def main() -> None:
         "last_loss": losses[-1],
         "final_eval_loss": final_el,
         "final_eval_ppl": final_pp,
+        "final_test_loss": final_test_el,
+        "final_test_ppl": final_test_pp,
         "loss_decreased": losses[-1] < losses[0],
         "wall_seconds": round(elapsed, 2),
         "steps_per_second": round(step / max(1e-6, elapsed), 3),

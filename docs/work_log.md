@@ -284,6 +284,12 @@
 - **Evidence:** `docs/worklog/evidence/2026-12-07_lab_session2/{assoc_s43,seq512_s43,assoc_*_s42_v3}.json`; consolidated report `reports/results_2026-12-07.md`.
 - **Next step:** optional 3rd seed; home PC smoke (pending); per-layer budget ablation; final write-up.
 
+### 2026-12-07 06:00:00 +06:00 (approx) — Laptop: prepare main-run package
+
+- **Machine:** Laptop (authoring + CPU sanity only).
+- **Actions:** added full test-split evaluation to `train_model.py` (`final_test_loss`/`final_test_ppl`, CPU-verified); created `configs/main_wt2_{full,local,fusion,hobr}.yaml` (seq 512, 20000 steps, eval_every 500; fusion/hobr with top-k + annealing rho 1.0->0.2 over first 25% of steps); created `docs/runbooks/main_run_lab.md` (3-day plan: WT2 3 seeds x 4 models ~5.9 hrs/seed; assoc 3 seeds x 4 models ~22 min/seed).
+- **Next step:** User runs Day 1 on Lab PC (WT2 seed 42 x 4 models + assoc seed 42 x 4 if time).
+
 ## Template
 
 ```md

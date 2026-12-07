@@ -1,0 +1,31 @@
+# MAIN RUN: M3 fusion router (WikiText-2, char, seq 512)
+experiment:
+  name: main_wt2_fusion
+  seed: 42
+  notes: "Main run matrix: fusion router, top-k selection, budget 0.2 with progressive annealing over first 25 percent of steps."
+
+model:
+  variant: fusion
+  window: 32
+  max_len: 512
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+  rho: 0.2
+  rho_start: 1.0
+  rho_anneal_frac: 0.25
+  selection: topk
+
+training:
+  seq_len: 512
+  batch_size: 32
+  steps: 20000
+  eval_every: 500
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/wikitext-2-char
