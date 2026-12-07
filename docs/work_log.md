@@ -313,6 +313,12 @@
 - **Verified on laptop with real archive subset (2000 paragraphs):** vocab/tokenize/splits/unk-rate all correct.
 - **Next step:** Lab PC: pull, `prepare_wt103.py`, probe, then `plan_wt103_s42`.
 
+### 2026-12-07 13:30:00 +06:00 (approx) — Laptop: fix <unk> vocab bug + size main config from measured speed
+
+- **Lab probe findings:** (1) vocab bug — literal `<unk>` is among top words in the archive, overwrote id 0 in vocab.json, shrinking vocab to 30000 keys while token ids reach 30000 -> CUDA device-side assert (embedding index OOB). Fix: `counter.pop("<unk>")` before most_common. (2) d=384 measured 2.21 s/step (~12 h per 20000-step run) — too slow for the week.
+- **Fix:** main_wt103 configs switched to the measured-fast body: d_model 256 / 4 heads / d_ff 1024 (5.1 step/s full, 3.0 fusion at seq 512) — ~67 min full / ~113 min fusion per 20000 steps; 3 seeds fit ~3 days. Also `tar.extractall(filter="data")`.
+- **Next step:** Lab: pull, RERUN prepare_wt103.py (regenerates fixed vocab), then `plan_wt103_s42` (no probe needed — speeds already measured).
+
 ## Template
 
 ```md

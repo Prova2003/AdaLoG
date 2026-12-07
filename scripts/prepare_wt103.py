@@ -102,7 +102,7 @@ def main() -> None:
     if not (csv_dir / "train.csv").exists():
         print("extracting archive")
         with tarfile.open(arch_path, "r:gz") as tar:
-            tar.extractall(raw_dir)
+            tar.extractall(raw_dir, filter="data")
     train_csv = csv_dir / "train.csv"
     test_csv = csv_dir / "test.csv"
     if not train_csv.exists() or not test_csv.exists():
@@ -126,6 +126,7 @@ def main() -> None:
     train_words = [w for t in tqdm(train_texts, desc="join train", unit="para", dynamic_ncols=True) for w in t.split()]
     print(f"train words: {len(train_words)}")
     counter = Counter(tqdm(train_words, desc="count", unit="word", dynamic_ncols=True))
+    counter.pop("<unk>", None)  # archive already uses <unk>; keep id 0 reserved for it
     vocab_words = [w for w, _ in counter.most_common(args.vocab_size)]
     word2id = {w: i + 1 for i, w in enumerate(vocab_words)}  # 0 = <unk>
     vocab = {"<unk>": 0}
