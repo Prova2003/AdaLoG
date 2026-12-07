@@ -1,0 +1,42 @@
+name: main_day3_seed44
+runs:
+  - name: wt2_full_s44
+    script: scripts/train_model.py
+    config: configs/main_wt2_full.yaml
+    out_dir: E:/AdaLoG/runs/main/wt2_full_s44
+    args: ["--seed", "44"]
+  - name: wt2_local_s44
+    script: scripts/train_model.py
+    config: configs/main_wt2_local.yaml
+    out_dir: E:/AdaLoG/runs/main/wt2_local_s44
+    args: ["--seed", "44"]
+  - name: wt2_fusion_s44
+    script: scripts/train_model.py
+    config: configs/main_wt2_fusion.yaml
+    out_dir: E:/AdaLoG/runs/main/wt2_fusion_s44
+    args: ["--seed", "44"]
+  - name: wt2_hobr_s44
+    script: scripts/train_model.py
+    config: configs/main_wt2_hobr.yaml
+    out_dir: E:/AdaLoG/runs/main/wt2_hobr_s44
+    args: ["--seed", "44"]
+  - name: assoc_full_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_full.yaml
+    out_dir: E:/AdaLoG/runs/main/assoc_full_s44
+    args: ["--seed", "44"]
+  - name: assoc_local_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_local.yaml
+    out_dir: E:/AdaLoG/runs/main/assoc_local_s44
+    args: ["--seed", "44"]
+  - name: assoc_fusion_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_fusion.yaml
+    out_dir: E:/AdaLoG/runs/main/assoc_fusion_s44
+    args: ["--seed", "44"]
+  - name: assoc_hobr_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_hobr.yaml
+    out_dir: E:/AdaLoG/runs/main/assoc_hobr_s44
+    args: ["--seed", "44"]

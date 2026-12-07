@@ -1,9 +1,9 @@
-# Main Run — Lab PC Runbook
+# Main Run — Lab PC Runbook (one-command edition)
 
 **Machine:** Lab PC (RTX 3060 12 GB), venv `E:\AdaLoG\.venv`, repo `E:\AdaLoG\AdaLoG`.
-**Constraint:** no overnight runs. Run each command, watch the tqdm bar, paste the `TRAIN RESULT` / `ASSOC RESULT` block.
+**Constraint:** no overnight runs.
 
-## Start of session
+## Start of session (every time)
 
 ```powershell
 cd E:\AdaLoG\AdaLoG
@@ -15,82 +15,33 @@ E:\AdaLoG\.venv\Scripts\Activate.ps1
 git pull
 ```
 
-## Matrix overview
-
-| Task | Configs | Steps | Seeds | Models | Est. time |
-|---|---|---|---|---|---|
-| WT2 seq 512 (main) | `configs/main_wt2_*.yaml` | 20000 | 42, 43, 44 | full, local, fusion, hobr | ~65-113 min per run |
-| Assoc recall | `configs/assoc_*.yaml` | 8000 | 42, 43, 44 | full, local, fusion, hobr | ~4-8 min per run |
-
-WT2 per-seed total ≈ 5.9 hrs (full 65m, local 65m, fusion 113m, hobr 110m).
-Assoc per-seed total ≈ 22 min.
-
-## Day 1 — WT2 seed 42 + assoc seed 42
+## One command per day
 
 ```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_full.yaml --out-dir E:\AdaLoG\runs\main\wt2_full_s42 --seed 42
+python scripts\run_matrix.py --plan configs\plan_day1.yaml --machine-id lab_pc
 ```
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_local.yaml --out-dir E:\AdaLoG\runs\main\wt2_local_s42 --seed 42
-```
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_fusion.yaml --out-dir E:\AdaLoG\runs\main\wt2_fusion_s42 --seed 42
-```
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_hobr.yaml --out-dir E:\AdaLoG\runs\main\wt2_hobr_s42 --seed 42
-```
-If time remains:
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_full.yaml --out-dir E:\AdaLoG\runs\main\assoc_full_s42 --seed 42
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_local.yaml --out-dir E:\AdaLoG\runs\main\assoc_local_s42 --seed 42
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_fusion.yaml --out-dir E:\AdaLoG\runs\main\assoc_fusion_s42 --seed 42
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_hobr.yaml --out-dir E:\AdaLoG\runs\main\assoc_hobr_s42 --seed 42
-```
+(Day 2: `plan_day2.yaml`; Day 3: `plan_day3.yaml`.)
 
-## Day 2 — WT2 seed 43 + assoc seed 43
+The runner chains all 8 runs of the day sequentially (4 WT2 seq-512 x 20000 steps + 4 assoc x 8000 steps, ~6.3 hrs total):
+- finished runs (result.json present) are SKIPPED,
+- crashed/unfinished runs automatically resume from `checkpoints/last.pt`,
+- console output streams live and is saved to `{out_dir}/console.log`,
+- a failed run writes `{out_dir}/FAILED.txt` and the next run still starts,
+- a summary (OK/SKIPPED/FAILED) prints at the end.
 
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_full.yaml --out-dir E:\AdaLoG\runs\main\wt2_full_s43 --seed 43
-```
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_local.yaml --out-dir E:\AdaLoG\runs\main\wt2_local_s43 --seed 43
-```
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_fusion.yaml --out-dir E:\AdaLoG\runs\main\wt2_fusion_s43 --seed 43
-```
-```powershell
-python scripts\train_model.py --machine-id lab_pc --config configs\main_wt2_hobr.yaml --out-dir E:\AdaLoG\runs\main\wt2_hobr_s43 --seed 43
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_full.yaml --out-dir E:\AdaLoG\runs\main\assoc_full_s43 --seed 43
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_local.yaml --out-dir E:\AdaLoG\runs\main\assoc_local_s43 --seed 43
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_fusion.yaml --out-dir E:\AdaLoG\runs\main\assoc_fusion_s43 --seed 43
-```
-```powershell
-python scripts\train_assoc.py --machine-id lab_pc --config configs\assoc_hobr.yaml --out-dir E:\AdaLoG\runs\main\assoc_hobr_s43 --seed 43
-```
+## Crash / shutdown / power loss failsafe
 
-## Day 3 — WT2 seed 44 + assoc seed 44
+- Both training scripts save an atomic checkpoint `checkpoints/last.pt` every 1000 steps (also `step{N}.pt` at the end).
+- If the PC crashes: restart, activate venv, run the SAME matrix command again.
+  Finished runs are skipped; the interrupted run resumes from its last saved checkpoint; nothing is lost beyond <1000 steps.
+- If you need to stop intentionally (lab closing): Ctrl+C is safe — the last saved checkpoint remains; resume tomorrow with the same command.
 
-Same commands as Day 2 with `--seed 44` and `s44` in out-dir names.
+## Expected outcomes (from 2000-step pilots)
 
-## Expected outcomes (from pilot, 2000-step scale)
-
-- WT2 seq 512 ordering per seed: fusion < hobr < local < full (ppl).
+- WT2 seq 512 per seed: fusion < hobr < local < full (ppl). Routers at exactly 20% global budget.
 - Assoc: full ~1.0, local ~0.08 (chance 0.0625), fusion 0.82-0.98, hobr ~0.999 at 20% budget.
-- `frac_global` must be exactly 0.2 per layer for routed models.
-- New: `final_test_ppl` (WT2) and `final_test_acc` (assoc) reported.
+- Results include `final_test_ppl` (WT2) / `final_test_acc` (assoc) from the untouched test split.
 
 ## After each day
 
-Paste the RESULT blocks; assistant records evidence in `docs/worklog/evidence/` and updates `reports/results_2026-12-07.md`.
+Paste the `TRAIN RESULT` / `ASSOC RESULT` blocks (or just the final `=== MATRIX SUMMARY ===` plus the result JSONs) and the assistant records evidence in `docs/worklog/evidence/` and updates `reports/results_2026-12-07.md`.

@@ -290,6 +290,14 @@
 - **Actions:** added full test-split evaluation to `train_model.py` (`final_test_loss`/`final_test_ppl`, CPU-verified); created `configs/main_wt2_{full,local,fusion,hobr}.yaml` (seq 512, 20000 steps, eval_every 500; fusion/hobr with top-k + annealing rho 1.0->0.2 over first 25% of steps); created `docs/runbooks/main_run_lab.md` (3-day plan: WT2 3 seeds x 4 models ~5.9 hrs/seed; assoc 3 seeds x 4 models ~22 min/seed).
 - **Next step:** User runs Day 1 on Lab PC (WT2 seed 42 x 4 models + assoc seed 42 x 4 if time).
 
+### 2026-12-07 12:00:00 +06:00 (approx) — Laptop: one-command matrix runner + crash-safe checkpoints
+
+- **Machine:** Laptop (authoring + CPU verification only).
+- **Added (user request):** `scripts/run_matrix.py` (chains a YAML plan's runs sequentially; skips finished result.json; auto-appends `--resume` when `checkpoints/last.pt` exists; streams + saves `console.log`; writes `FAILED.txt` and continues on failure; prints OK/SKIPPED/FAILED summary). Plans: `configs/plan_day{1,2,3}.yaml` (seeds 42/43/44 x 8 runs).
+- **Crash failsafe:** both training scripts now save an atomic checkpoint `checkpoints/last.pt` every `ckpt_every` (1000) steps and support `--resume` (restores model+optimizer+losses+first_loss; tqdm starts at resume step). Atomic via temp-file + replace so a crash mid-save never corrupts a checkpoint.
+- **Verified on CPU:** resume test (10 steps -> resume -> 20 steps, first_loss preserved); matrix runner SKIP/OK/FAILED logic.
+- **Next step:** User runs `python scripts\run_matrix.py --plan configs\plan_day1.yaml --machine-id lab_pc` on Lab PC.
+
 ## Template
 
 ```md

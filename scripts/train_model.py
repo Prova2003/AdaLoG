@@ -37,6 +37,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--seq-len", type=int, default=None)
     p.add_argument("--batch-size", type=int, default=None)
+    p.add_argument("--resume", action="store_true", help="resume from checkpoints/last.pt if present")
     p.add_argument("--repo-root", default=str(REPO_ROOT))
     return p.parse_args()
 
@@ -129,6 +130,34 @@ def main() -> None:
     metrics_path = out_dir / "metrics.jsonl"
     write_run_meta(out_dir, args.machine_id, extra={"config": cfg, "device": device, "n_params": n_params}, repo_root=args.repo_root)
 
+    ckpt_every = int(t.get("ckpt_every", 1000))
+    last_path = ckpt_dir / "last.pt"
+
+    def save_ckpt(path: Path, payload: dict) -> None:
+        tmp = path.with_suffix(".pt.tmp")
+        torch.save(payload, tmp)
+        tmp.replace(path)  # atomic: crash mid-save never corrupts an existing checkpoint
+
+    start_step = 0
+    losses: list[float] = []
+    first_loss = None
+    if args.resume and last_path.exists():
+        ck = torch.load(last_path, map_location=device, weights_only=False)
+        model.load_state_dict(ck["model_state"])
+        opt.load_state_dict(ck["optimizer_state"])
+        start_step = int(ck["extra"]["step"])
+        losses = list(ck["extra"].get("losses", []))
+        first_loss = ck["extra"].get("first_loss")
+        print(f"resumed from step {start_step}")
+
+    def ckpt_payload(step: int) -> dict:
+        return {
+            "model_state": model.state_dict(),
+            "optimizer_state": opt.state_dict(),
+            "extra": {"step": step, "seed": seed, "config": cfg, "machine_id": args.machine_id,
+                      "n_params": n_params, "first_loss": first_loss if first_loss is not None else losses[0], "losses": losses},
+        }
+
     eval_every = int(t.get("eval_every", 50))
 
     def evaluate_on(split_ids: torch.Tensor, max_batches: int | None = None) -> tuple[float, float, dict]:
@@ -167,11 +196,10 @@ def main() -> None:
         return rho + (rho_start - rho) * (1.0 - step / (anneal_frac * steps))
 
     model.train()
-    losses = []
-    step = 0
+    step = start_step
     bi = 0
     t0 = time.time()
-    with tqdm(total=steps, desc=f"train[{m['variant']}]", unit="step") as bar:
+    with tqdm(total=steps, initial=start_step, desc=f"train[{m['variant']}]", unit="step") as bar:
         while step < steps:
             x = train_batches[bi % len(train_batches)].to(device)
             bi += 1
@@ -198,6 +226,8 @@ def main() -> None:
                     row["routing"] = agg
             with metrics_path.open("a", encoding="utf-8") as fh:
                 fh.write(json.dumps(row) + "\n")
+            if step % ckpt_every == 0 or step == steps:
+                save_ckpt(last_path, ckpt_payload(step))
             postfix = {"loss": f"{row['train_loss']:.4f}"}
             if "eval_ppl" in row:
                 postfix["ppl"] = f"{row['eval_ppl']:.2f}"
@@ -206,11 +236,7 @@ def main() -> None:
     elapsed = time.time() - t0
 
     ckpt_path = ckpt_dir / f"step{step}.pt"
-    torch.save(
-        {"model_state": model.state_dict(), "optimizer_state": opt.state_dict(),
-         "extra": {"step": step, "seed": seed, "config": cfg, "machine_id": args.machine_id, "n_params": n_params}},
-        ckpt_path,
-    )
+    save_ckpt(ckpt_path, ckpt_payload(step))
 
     model2 = GPT(m).to(device)
     ck = torch.load(ckpt_path, map_location=device, weights_only=False)
@@ -237,7 +263,7 @@ def main() -> None:
         "steps_completed": step,
         "seq_len": seq,
         "batch_size": batch,
-        "first_loss": losses[0],
+        "first_loss": first_loss if first_loss is not None else losses[0],
         "last_loss": losses[-1],
         "final_eval_loss": final_el,
         "final_eval_ppl": final_pp,
