@@ -1,0 +1,28 @@
+# SCALE CHECK: M0 full causal (WikiText-103, word-level, 8 layers)
+experiment:
+  name: scale8_full
+  seed: 42
+  notes: "Scale check: 8-layer d=256 full causal on WT103 word-level, 10000 steps."
+
+model:
+  variant: full
+  window: 32
+  max_len: 512
+  d_model: 256
+  n_heads: 4
+  n_layers: 8
+  d_ff: 1024
+  dropout: 0.1
+
+training:
+  seq_len: 512
+  batch_size: 32
+  steps: 10000
+  eval_every: 500
+  ckpt_every: 1000
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/wikitext-103-word

@@ -1,0 +1,32 @@
+# SCALE CHECK: M4 HOBR (WikiText-103, word-level, 8 layers)
+experiment:
+  name: scale8_hobr
+  seed: 42
+  notes: "Scale check: 8-layer d=256 HOBR, top-k + STE, budget 0.2 + annealing, 10000 steps."
+
+model:
+  variant: hobr
+  window: 32
+  max_len: 512
+  d_model: 256
+  n_heads: 4
+  n_layers: 8
+  d_ff: 1024
+  dropout: 0.1
+  rho: 0.2
+  rho_start: 1.0
+  rho_anneal_frac: 0.25
+  selection: topk
+
+training:
+  seq_len: 512
+  batch_size: 32
+  steps: 10000
+  eval_every: 500
+  ckpt_every: 1000
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/wikitext-103-word

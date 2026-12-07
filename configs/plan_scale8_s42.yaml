@@ -1,0 +1,22 @@
+name: scale8_seed42
+runs:
+  - name: scale8_full_s42
+    script: scripts/train_model.py
+    config: configs/main_scale8_full.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/scale8_full_s42
+    args: ["--seed", "42"]
+  - name: scale8_local_s42
+    script: scripts/train_model.py
+    config: configs/main_scale8_local.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/scale8_local_s42
+    args: ["--seed", "42"]
+  - name: scale8_fusion_s42
+    script: scripts/train_model.py
+    config: configs/main_scale8_fusion.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/scale8_fusion_s42
+    args: ["--seed", "42"]
+  - name: scale8_hobr_s42
+    script: scripts/train_model.py
+    config: configs/main_scale8_hobr.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/scale8_hobr_s42
+    args: ["--seed", "42"]

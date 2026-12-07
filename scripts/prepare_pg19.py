@@ -38,7 +38,7 @@ TRAIN_PREFIX = "train/"
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
     p.add_argument("--data-root", default="data")
-    p.add_argument("--n-books", type=int, default=1900)
+    p.add_argument("--n-books", type=int, default=6000)
     p.add_argument("--n-valid-books", type=int, default=50)
     p.add_argument("--n-test-books", type=int, default=50)
     p.add_argument("--vocab-from", default="data/processed/wikitext-103-word/vocab.json",

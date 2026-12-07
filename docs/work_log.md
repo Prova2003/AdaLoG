@@ -327,6 +327,14 @@
 - **Schedule:** ~4.5 days WT103 (4 seeds), ~1.7 days PG19 (3 seeds), ~1 day seq-1024, ~20 min assoc s44, ~2 days buffer.
 - **Next step:** Lab PC Day 1: pull, rerun `prepare_wt103.py`, then `run_matrix.py --plan plan_wt103_s42`.
 
+### 2026-12-07 14:30:00 +06:00 (approx) — Laptop: 15-day plan implemented (D023)
+
+- **Machine:** Laptop (authoring + verification only).
+- **Plan approved:** `~/.commandcode/plans/adalog-15-day-main-run.md`.
+- **Changes:** `prepare_pg19.py` default n-books 6000 (PG19-large ~300M words); `main_pg19_*` steps 20000 (parity with WT103); new plans `plan_wt103_s46/s47`, `plan_wt103_s1024_s43`, scale8 configs + `plan_scale8_s42`; runbook rewritten for 15 days.
+- **Verified on laptop:** all 16 plan YAMLs parse; 8-layer HOBR CPU smoke trains (status ok, frac 0.203125).
+- **Next step:** Lab PC Day 1: pull, `prepare_wt103.py`, `run_matrix.py --plan plan_wt103_s42`.
+
 ## Template
 
 ```md
