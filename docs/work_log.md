@@ -306,6 +306,13 @@
 - **Verified on CPU:** full pipeline (download-skip -> vocab -> tokenize -> train with test eval) on tiny fake data, exit 0.
 - **Next step:** Lab PC: pull, run `prepare_wt103.py`, then 100-step probe of full and fusion configs to measure step/s + VRAM before starting `plan_wt103_s42`.
 
+### 2026-12-07 13:00:00 +06:00 (approx) — Laptop: fix WT103 mirror + CSV parsing
+
+- **Issues found:** original S3 URL returns 301 (no Location); fast.ai mirror tgz contains single-column CSVs (title header + paragraph in one field), long fields exceed csv limit, no valid split.
+- **Fixes:** URL -> `https://s3.amazonaws.com/fast-ai-nlp/wikitext-103.tgz`; parse with csv module + `field_size_limit(2**31-1)`; strip `= Title =` lines; carve valid split (1.5% of train paragraphs, seeded); added `--max-paragraphs` for testing.
+- **Verified on laptop with real archive subset (2000 paragraphs):** vocab/tokenize/splits/unk-rate all correct.
+- **Next step:** Lab PC: pull, `prepare_wt103.py`, probe, then `plan_wt103_s42`.
+
 ## Template
 
 ```md

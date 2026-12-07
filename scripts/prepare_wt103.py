@@ -13,10 +13,12 @@ Output: data/processed/wikitext-103-word/{train,valid,test}.pt + vocab.json + me
 from __future__ import annotations
 
 import argparse
+import csv
 import json
+import random
 import sys
+import tarfile
 import urllib.request
-import zipfile
 from collections import Counter
 from pathlib import Path
 
@@ -29,13 +31,18 @@ if str(REPO_ROOT) not in sys.path:
 
 from src.utils.common import ensure_dir, write_json
 
-URL = "https://s3.amazonaws.com/research.metamind.io/wikitext/wikitext-103-v1.zip"
+# fast.ai mirror (the original metamind S3 bucket now returns 301 without Location)
+URL = "https://s3.amazonaws.com/fast-ai-nlp/wikitext-103.tgz"
 
 
 def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser()
     p.add_argument("--data-root", default="data")
     p.add_argument("--vocab-size", type=int, default=30000)
+    p.add_argument("--valid-frac", type=float, default=0.015,
+                   help="fraction of train paragraphs carved out as valid (archive has no valid split)")
+    p.add_argument("--max-paragraphs", type=int, default=0,
+                   help="limit paragraphs per split for testing (0 = all)")
     p.add_argument("--seed", type=int, default=42)
     return p.parse_args()
 
@@ -65,21 +72,58 @@ def read_words(path: Path) -> list[str]:
     return text.split()
 
 
+def read_texts(csv_path: Path) -> list[str]:
+    """fast.ai wikitext-103 csv: one quoted field per record containing
+    '\n = Title = \n \n <paragraph text>'. Strip title header lines."""
+    csv.field_size_limit(2**31 - 1)
+    texts = []
+    with csv_path.open("r", encoding="utf-8", newline="") as f:
+        for row in csv.reader(f):
+            if not row:
+                continue
+            field = "\n".join(
+                line for line in row[0].splitlines()
+                if not (line.strip().startswith("=") and line.strip().endswith("=") and len(line.strip()) > 2)
+            )
+            if field.strip():
+                texts.append(field)
+    return texts
+
+
 def main() -> None:
     args = parse_args()
     root = Path(args.data_root)
     raw_dir = root / "raw" / "wikitext-103"
     out_dir = ensure_dir(root / "processed" / "wikitext-103-word")
 
-    zip_path = raw_dir / "wikitext-103-v1.zip"
-    download(URL, zip_path)
-    if not (raw_dir / "wiki.train.tokens").exists():
-        print("extracting zip")
-        with zipfile.ZipFile(zip_path) as z:
-            z.extractall(raw_dir)
+    arch_path = raw_dir / "wikitext-103.tgz"
+    download(URL, arch_path)
+    csv_dir = raw_dir / "wikitext-103"
+    if not (csv_dir / "train.csv").exists():
+        print("extracting archive")
+        with tarfile.open(arch_path, "r:gz") as tar:
+            tar.extractall(raw_dir)
+    train_csv = csv_dir / "train.csv"
+    test_csv = csv_dir / "test.csv"
+    if not train_csv.exists() or not test_csv.exists():
+        raise FileNotFoundError(f"expected {train_csv} and {test_csv} after extraction")
+
+    train_texts = read_texts(train_csv)
+    test_texts = read_texts(test_csv)
+    if args.max_paragraphs > 0:
+        train_texts = train_texts[: args.max_paragraphs]
+        test_texts = test_texts[: args.max_paragraphs]
+    print(f"train paragraphs: {len(train_texts)}, test paragraphs: {len(test_texts)}")
+
+    # archive has no valid split: carve valid-frac of train paragraphs (by paragraph, seeded)
+    rng = random.Random(args.seed)
+    n_valid = max(1, int(round(args.valid_frac * len(train_texts))))
+    valid_sel = set(rng.sample(range(len(train_texts)), n_valid))
+    valid_texts = [t for i, t in enumerate(train_texts) if i in valid_sel]
+    train_texts = [t for i, t in enumerate(train_texts) if i not in valid_sel]
 
     print("reading train words for vocab")
-    train_words = read_words(raw_dir / "wiki.train.tokens")
+    train_words = [w for t in tqdm(train_texts, desc="join train", unit="para", dynamic_ncols=True) for w in t.split()]
     print(f"train words: {len(train_words)}")
     counter = Counter(tqdm(train_words, desc="count", unit="word", dynamic_ncols=True))
     vocab_words = [w for w, _ in counter.most_common(args.vocab_size)]
@@ -90,8 +134,8 @@ def main() -> None:
     print(f"vocab size: {len(vocab)}")
 
     sizes = {}
-    for split, fname in (("train", "wiki.train.tokens"), ("valid", "wiki.valid.tokens"), ("test", "wiki.test.tokens")):
-        words = read_words(raw_dir / fname)
+    for split, texts in (("train", train_texts), ("valid", valid_texts), ("test", test_texts)):
+        words = [w for t in texts for w in t.split()]
         ids = torch.empty(len(words), dtype=torch.long)
         unk = 0
         for i, w in enumerate(tqdm(words, desc=f"tokenize {split}", unit="word", dynamic_ncols=True)):
