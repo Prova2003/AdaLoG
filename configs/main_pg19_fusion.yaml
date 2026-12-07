@@ -1,0 +1,32 @@
+# MAIN RUN v2: M3 fusion router (PG19 subset, word-level, seq 512)
+experiment:
+  name: main_pg19_fusion
+  seed: 42
+  notes: "PG19 books subset. Fusion router, top-k 0.2 + annealing (first 25% of steps), 10000 steps."
+
+model:
+  variant: fusion
+  window: 32
+  max_len: 512
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+  rho: 0.2
+  rho_start: 1.0
+  rho_anneal_frac: 0.25
+  selection: topk
+
+training:
+  seq_len: 512
+  batch_size: 32
+  steps: 10000
+  eval_every: 500
+  ckpt_every: 1000
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/pg19-word

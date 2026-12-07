@@ -1,0 +1,27 @@
+name: pg19_seed44
+runs:
+  - name: pg19_full_s44
+    script: scripts/train_model.py
+    config: configs/main_pg19_full.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/pg19_full_s44
+    args: ["--seed", "44"]
+  - name: pg19_local_s44
+    script: scripts/train_model.py
+    config: configs/main_pg19_local.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/pg19_local_s44
+    args: ["--seed", "44"]
+  - name: pg19_fixed_s44
+    script: scripts/train_model.py
+    config: configs/main_pg19_fixed.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/pg19_fixed_s44
+    args: ["--seed", "44"]
+  - name: pg19_fusion_s44
+    script: scripts/train_model.py
+    config: configs/main_pg19_fusion.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/pg19_fusion_s44
+    args: ["--seed", "44"]
+  - name: pg19_hobr_s44
+    script: scripts/train_model.py
+    config: configs/main_pg19_hobr.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/pg19_hobr_s44
+    args: ["--seed", "44"]

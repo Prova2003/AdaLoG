@@ -1,0 +1,28 @@
+# MAIN RUN v2: M0 full causal (PG19 subset, word-level, seq 512)
+experiment:
+  name: main_pg19_full
+  seed: 42
+  notes: "PG19 books subset (shared WT103 vocab). Full causal baseline, 10000 steps."
+
+model:
+  variant: full
+  window: 32
+  max_len: 512
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+
+training:
+  seq_len: 512
+  batch_size: 32
+  steps: 10000
+  eval_every: 500
+  ckpt_every: 1000
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/pg19-word

@@ -1,0 +1,22 @@
+name: assoc_seed44
+runs:
+  - name: assoc_full_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_full.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/assoc_full_s44
+    args: ["--seed", "44"]
+  - name: assoc_local_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_local.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/assoc_local_s44
+    args: ["--seed", "44"]
+  - name: assoc_fusion_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_fusion.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/assoc_fusion_s44
+    args: ["--seed", "44"]
+  - name: assoc_hobr_s44
+    script: scripts/train_assoc.py
+    config: configs/assoc_hobr.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/assoc_hobr_s44
+    args: ["--seed", "44"]

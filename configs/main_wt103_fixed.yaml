@@ -1,0 +1,28 @@
+# MAIN RUN v2: M2 fixed hybrid baseline (WikiText-103, word-level, seq 512)
+experiment:
+  name: main_wt103_fixed
+  seed: 42
+  notes: "Main run: fixed pattern (even layers local window 32, odd layers full)."
+
+model:
+  variant: fixed
+  window: 32
+  max_len: 512
+  d_model: 256
+  n_heads: 4
+  n_layers: 6
+  d_ff: 1024
+  dropout: 0.1
+
+training:
+  seq_len: 512
+  batch_size: 32
+  steps: 20000
+  eval_every: 500
+  ckpt_every: 1000
+  lr: 0.001
+  weight_decay: 0.01
+  device: auto
+
+data:
+  processed_dir: data/processed/wikitext-103-word

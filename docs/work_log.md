@@ -319,6 +319,14 @@
 - **Fix:** main_wt103 configs switched to the measured-fast body: d_model 256 / 4 heads / d_ff 1024 (5.1 step/s full, 3.0 fusion at seq 512) — ~67 min full / ~113 min fusion per 20000 steps; 3 seeds fit ~3 days. Also `tar.extractall(filter="data")`.
 - **Next step:** Lab: pull, RERUN prepare_wt103.py (regenerates fixed vocab), then `plan_wt103_s42` (no probe needed — speeds already measured).
 
+### 2026-12-07 14:00:00 +06:00 (approx) — Laptop: 10-day main-run package (D022)
+
+- **Machine:** Laptop (authoring + verification only).
+- **User:** has ~10 lab days.
+- **Added:** `scripts/prepare_pg19.py` (list books via anonymous GCS XML API, download first N, strip Gutenberg headers, tokenize with SHARED WT103 vocab, disjoint book-level splits; verified end-to-end with 4 books); `configs/main_wt103_fixed.yaml` (M2); `configs/main_pg19_{full,local,fixed,fusion,hobr}.yaml` (10k steps); plans: wt103_s42-45 (5 models), pg19_s42-44 (5 models), wt103_s1024 (4 models, 10k steps, seq 1024), assoc_s44; runbook `docs/runbooks/main_run_lab.md` rewritten with the 10-day schedule.
+- **Schedule:** ~4.5 days WT103 (4 seeds), ~1.7 days PG19 (3 seeds), ~1 day seq-1024, ~20 min assoc s44, ~2 days buffer.
+- **Next step:** Lab PC Day 1: pull, rerun `prepare_wt103.py`, then `run_matrix.py --plan plan_wt103_s42`.
+
 ## Template
 
 ```md
