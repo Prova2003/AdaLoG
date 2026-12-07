@@ -1,0 +1,26 @@
+{
+  "model": "hobr",
+  "task": "associative_recall",
+  "status": "ok",
+  "timestamp": "2026-12-07T04:29:58.828592+06:00",
+  "machine_id": "lab_pc",
+  "git_commit": "074ddcc",
+  "n_params": 831744,
+  "steps_completed": 8000,
+  "first_loss": 4.511564254760742,
+  "last_loss": 3.6908335459884256e-05,
+  "final_eval_loss": 0.0014736169192474335,
+  "final_eval_ppl": 1.0014747032261944,
+  "final_eval_acc": 0.999609375,
+  "wall_seconds": 391.22,
+  "tokens_per_second": 209396.5,
+  "peak_vram_mb": 632.25,
+  "budget": 0.2,
+  "anneal": "rho_start=1.0, rho_anneal_frac=0.5",
+  "routing_eval": {
+    "frac_global": 0.2,
+    "gate_mean": 0.865960106253624,
+    "b_th": 0.9877631962299347,
+    "per_layer_gate_mean": [0.5665, 0.978, 0.9457, 0.9735]
+  }
+}

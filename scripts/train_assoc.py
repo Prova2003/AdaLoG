@@ -138,14 +138,17 @@ def main() -> None:
         return answer_loss(logits, x) if loss_positions == "answers" else full_loss(logits, x)
 
     @torch.no_grad()
-    def evaluate() -> tuple[float, float, float, dict]:
+    def evaluate_on(split_ids: torch.Tensor, max_batches: int | None = None) -> tuple[float, float, float, dict]:
         model.eval()
         total = 0.0
         count = 0
         correct = 0
         total_answers = 0
         all_stats: list[list[dict]] = []
-        for x in batches(valid_ids, batch)[:5]:
+        blist = batches(split_ids, batch)
+        if max_batches is not None:
+            blist = blist[:max_batches]
+        for x in blist:
             x = x.to(device)
             logits, st, _ = model(x, budget=rho_end)
             ce = compute_loss(logits, x)
@@ -160,6 +163,9 @@ def main() -> None:
         avg = total / max(1, count)
         acc = correct / max(1, total_answers)
         return avg, math.exp(min(20.0, avg)), acc, aggregate_stats_all_batches(all_stats, m["variant"])
+
+    def evaluate() -> tuple[float, float, float, dict]:
+        return evaluate_on(valid_ids, max_batches=5)
 
     model.train()
     losses = []
@@ -204,6 +210,7 @@ def main() -> None:
     )
 
     final_el, final_pp, final_acc, final_agg = evaluate()
+    test_el, test_pp, test_acc, _ = evaluate_on(load_split("test"))
 
     result = {
         "model": m["variant"],
@@ -223,6 +230,9 @@ def main() -> None:
         "final_eval_loss": final_el,
         "final_eval_ppl": final_pp,
         "final_eval_acc": final_acc,
+        "final_test_loss": test_el,
+        "final_test_ppl": test_pp,
+        "final_test_acc": test_acc,
         "loss_decreased": losses[-1] < losses[0],
         "wall_seconds": round(elapsed, 2),
         "steps_per_second": round(step / max(1e-6, elapsed), 3),

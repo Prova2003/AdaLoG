@@ -267,6 +267,15 @@
 - **CPU check:** code runs (32-pair task, fusion 1500 steps on CPU: still near chance — CPU run too short to be conclusive; not evidence either way).
 - **Next step:** Lab rerun assoc fusion/hobr (v3) with annealing; full/local results stand (1.0 / 0.079).
 
+### 2026-12-07 04:29:58 +06:00 — Lab PC: annealing works — routers solve MQAR at 20% budget
+
+- **Machine:** Lab PC, git 074ddcc.
+- **Assoc v3 results (8000 steps, annealing rho 1.0->0.2 over first 50%):** fusion acc 0.9824; hobr acc 0.9996. Baselines: full 1.0, local 0.079. HOBR matches full attention at 20% global budget; local-only fails. Decisive positive evidence for the routing hypothesis.
+- **Gate patterns:** hobr per-layer gate_mean [0.57, 0.98, 0.95, 0.97] — confident routing in upper layers; fusion [0.48, 0.68, 0.48, ~0.77].
+- **Code:** added full test-split evaluation to train_assoc.py (`final_test_acc` etc.) for the final matrix.
+- **Evidence:** `docs/worklog/evidence/2026-12-07_lab_session2/assoc_{fusion,hobr}_s42_v3.json`.
+- **Next step:** seed-43 assoc matrix (4 models) on Lab PC; then seq-512 WT2 seed 43.
+
 ## Template
 
 ```md
