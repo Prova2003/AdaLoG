@@ -276,6 +276,14 @@
 - **Evidence:** `docs/worklog/evidence/2026-12-07_lab_session2/assoc_{fusion,hobr}_s42_v3.json`.
 - **Next step:** seed-43 assoc matrix (4 models) on Lab PC; then seq-512 WT2 seed 43.
 
+### 2026-12-07 05:36:27 +06:00 — Lab PC: 2-seed matrices complete (assoc + seq-512)
+
+- **Machine:** Lab PC, git f869d9e.
+- **Assoc (8000 steps, test acc):** full 1.0/0.99997 (s42/s43); local 0.079/0.084 (chance 0.0625); fusion 0.982/0.822; hobr 0.9996/0.998. HOBR matches full at 20% budget. Fusion more seed-variant.
+- **WT2 seq-512 (2000 steps, mean ppl over 2 seeds):** full 3.619; local 3.377; fusion 3.305; hobr 3.347. Consistent ordering fusion < hobr < local < full in both seeds.
+- **Evidence:** `docs/worklog/evidence/2026-12-07_lab_session2/{assoc_s43,seq512_s43,assoc_*_s42_v3}.json`; consolidated report `reports/results_2026-12-07.md`.
+- **Next step:** optional 3rd seed; home PC smoke (pending); per-layer budget ablation; final write-up.
+
 ## Template
 
 ```md

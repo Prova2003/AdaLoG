@@ -1,0 +1,24 @@
+{
+  "matrix": "assoc-recall, 8000 steps, seed 43, annealing rho 1.0->0.2 (fusion/hobr)",
+  "machine": "lab_pc",
+  "git_commit": "f869d9e",
+  "date": "2026-12-07",
+  "chance_acc": 0.0625,
+  "runs": [
+    {"model": "full", "final_eval_acc": 1.0, "final_test_acc": 0.99996875,
+     "final_test_loss": 0.00010799438616959378, "wall_seconds": 222.03, "tokens_per_second": 368954.4,
+     "checkpoint": "E:\\AdaLoG\\runs\\assoc_full_s43\\checkpoints\\step8000.pt"},
+    {"model": "local", "final_eval_acc": 0.08359375, "final_test_acc": 0.0836875,
+     "final_test_loss": 3.1985487537384034, "wall_seconds": 214.7, "tokens_per_second": 381561.7,
+     "checkpoint": "E:\\AdaLoG\\runs\\assoc_local_s43\\checkpoints\\step8000.pt"},
+    {"model": "fusion", "final_eval_acc": 0.8412109375, "final_test_acc": 0.82184375,
+     "final_test_loss": 0.5523312792778016, "wall_seconds": 450.07, "tokens_per_second": 182015.1,
+     "routing": {"frac_global": 0.2, "gate_mean": 0.5243477985262871,
+                 "per_layer_gate_mean": [0.4787, 0.7278, 0.4137, 0.65]}},
+    {"model": "hobr", "final_eval_acc": 0.9986328125, "final_test_acc": 0.998125,
+     "final_test_loss": 0.005923549275379628, "wall_seconds": 387.05, "tokens_per_second": 211654.4,
+     "routing": {"frac_global": 0.2, "gate_mean": 0.8409233868122101,
+                 "per_layer_gate_mean": [0.6082, 0.9564, 0.9427, 0.8564]}}
+  ],
+  "notes": "HOBR test acc 0.998 at 20% budget vs full 0.99997 at 100% budget; local fails at 0.084."
+}

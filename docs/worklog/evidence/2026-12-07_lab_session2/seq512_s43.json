@@ -1,0 +1,20 @@
+{
+  "matrix": "seq-512 WikiText-2 char, 2000 steps, seed 43",
+  "machine": "lab_pc",
+  "git_commit": "f869d9e",
+  "date": "2026-12-07",
+  "runs": [
+    {"model": "full", "final_eval_ppl": 3.653621736292474, "wall_seconds": 388.93, "tokens_per_second": 84252.0, "peak_vram_mb": 3515.92},
+    {"model": "local", "final_eval_ppl": 3.374813746326399, "wall_seconds": 388.36, "tokens_per_second": 84374.3, "peak_vram_mb": 3515.92},
+    {"model": "fusion", "final_eval_ppl": 3.3165196489251545, "wall_seconds": 679.85, "tokens_per_second": 48198.7, "peak_vram_mb": 5681.36,
+     "routing": {"frac_global": 0.20001220703125, "gate_mean": 0.12590867305795353,
+                 "per_layer_gate_mean": [0.079, 0.105, 0.1115, 0.1836, 0.1883, 0.0882]}},
+    {"model": "hobr", "final_eval_ppl": 3.350700523608385, "wall_seconds": 659.57, "tokens_per_second": 49681.2, "peak_vram_mb": 5833.06,
+     "routing": {"frac_global": 0.20001220703125, "gate_mean": 0.40338751924961497,
+                 "per_layer_gate_mean": [0.0006, 0.8355, 0.6348, 0.089, 0.8252, 0.0352]}}
+  ],
+  "summary_ppl_seed42": {"full": 3.5847, "local": 3.3797, "fusion": 3.2942, "hobr": 3.3428},
+  "summary_ppl_seed43": {"full": 3.6536, "local": 3.3748, "fusion": 3.3165, "hobr": 3.3507},
+  "summary_ppl_mean": {"full": 3.619, "local": 3.377, "fusion": 3.305, "hobr": 3.347},
+  "notes": "Consistent ordering across seeds: fusion < hobr < local < full at exactly 20% global budget for routers."
+}
