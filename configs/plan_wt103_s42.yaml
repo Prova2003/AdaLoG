@@ -1,0 +1,22 @@
+name: wt103_seed42
+runs:
+  - name: wt103_full_s42
+    script: scripts/train_model.py
+    config: configs/main_wt103_full.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/wt103_full_s42
+    args: ["--seed", "42"]
+  - name: wt103_local_s42
+    script: scripts/train_model.py
+    config: configs/main_wt103_local.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/wt103_local_s42
+    args: ["--seed", "42"]
+  - name: wt103_fusion_s42
+    script: scripts/train_model.py
+    config: configs/main_wt103_fusion.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/wt103_fusion_s42
+    args: ["--seed", "42"]
+  - name: wt103_hobr_s42
+    script: scripts/train_model.py
+    config: configs/main_wt103_hobr.yaml
+    out_dir: E:/AdaLoG/runs/main_v2/wt103_hobr_s42
+    args: ["--seed", "42"]

@@ -57,6 +57,8 @@ def load_ids(proc_dir: Path, split: str) -> torch.Tensor:
 def make_batches(data: torch.Tensor, seq: int, batch: int, generator: torch.Generator) -> list[torch.Tensor]:
     n = (len(data) - 1) // seq
     n = (n // batch) * batch
+    if n == 0:
+        raise RuntimeError(f"dataset too small for seq={seq} batch={batch}: {len(data)} tokens")
     starts = torch.randint(0, len(data) - seq - 1, (n,), generator=generator)
     xs = torch.stack([data[s : s + seq] for s in starts])
     return list(xs.split(batch))

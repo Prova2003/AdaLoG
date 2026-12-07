@@ -298,6 +298,14 @@
 - **Verified on CPU:** resume test (10 steps -> resume -> 20 steps, first_loss preserved); matrix runner SKIP/OK/FAILED logic.
 - **Next step:** User runs `python scripts\run_matrix.py --plan configs\plan_day1.yaml --machine-id lab_pc` on Lab PC.
 
+### 2026-12-07 12:30:00 +06:00 (approx) — Laptop: WT103 word-level upgrade package (D021)
+
+- **Machine:** Laptop (authoring + CPU verification only).
+- **User decision:** ~1 week of lab time for the main run; upgrade dataset/model.
+- **Added:** `scripts/prepare_wt103.py` (downloads wikitext-103-v1.zip 181MB, top-30k word vocab from train, 0=<unk>, writes train/valid/test.pt + vocab.json + meta.json); `configs/main_wt103_{full,local,fusion,hobr}.yaml` (6L d=384 n_heads 6 d_ff 1536, seq 512 batch 32, 20000 steps, routers top-k 0.2 + annealing 25%); `configs/plan_wt103_s{42,43,44}.yaml`; `make_batches` guard for too-small data.
+- **Verified on CPU:** full pipeline (download-skip -> vocab -> tokenize -> train with test eval) on tiny fake data, exit 0.
+- **Next step:** Lab PC: pull, run `prepare_wt103.py`, then 100-step probe of full and fusion configs to measure step/s + VRAM before starting `plan_wt103_s42`.
+
 ## Template
 
 ```md
