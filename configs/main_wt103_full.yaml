@@ -2,7 +2,7 @@
 experiment:
   name: main_wt103_full
   seed: 42
-  notes: "Main run: full causal baseline on WikiText-103 word-level (30k vocab). d=384, 6 layers."
+  notes: "Main run: full causal baseline on WikiText-103 word-level (30k vocab), d=256, 6 layers, 20000 steps."
 
 model:
   variant: full

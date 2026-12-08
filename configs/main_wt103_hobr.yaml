@@ -2,7 +2,7 @@
 experiment:
   name: main_wt103_hobr
   seed: 42
-  notes: "Main run: hard one-branch routing, top-k + STE, budget 0.2 with annealing (first 25% of steps). d=384, 6 layers."
+  notes: "Main run: HOBR on WikiText-103 word-level, d=256, 6 layers, top-k + STE rho=0.2 + annealing (first 25%), 20000 steps."
 
 model:
   variant: hobr

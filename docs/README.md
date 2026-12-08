@@ -1,25 +1,29 @@
 # Docs Index
 
-This folder is the source of truth for project documentation.
+Source of truth for project documentation. Read these first.
 
-## Core
+## Start here
 
-- `project_context.md` — project background, goals, constraints.
-- `novelty_and_design_spec.md` — HOBR/fusion design spec and claim boundaries.
-- `logo_verification.md` — LoGo PDF claim verification.
-- `literature_review.md` — working literature review.
-- `research_gap.md` — research gap and defensible contribution.
-- `model_details.md` — model variants, router spec, metrics, tests.
-- `dataset_selection.md` — dataset criteria, candidates, decision process.
-- `methodology_plan.md` — 4-week no-assumption execution plan.
-- `decision_log.md` — dated decisions with evidence.
-- `open_questions.md` — unresolved questions by priority.
-- `roadmap.md` — milestones and cut rules.
-- `work_log.md` — detailed dated work log (required).
+1. `../README.md` - project summary + current status.
+2. `project_context.md` - goal, constraints, machines.
+3. `novelty_and_design_spec.md` - what HOBR/fusion are and what is (not) claimed.
+4. `model_details.md` - as-implemented model/router/training spec (matches code).
+5. `dataset_selection.md` - datasets, sizes, licenses, prep commands.
+6. `methodology_plan.md` - experiment design + actual run matrix.
+7. `runbooks/main_run_lab.md` - exact day-by-day lab commands (crash-safe).
 
-## Subfolders
+## Evidence / tracking
 
-- `hardware/` — machine-specific hardware/software reports.
-- `conversations/` — conversation summaries/logs.
-- `legacy_kb/` — preserved old `knowledge_base` files from earlier project phase.
-- `notes/` — ad hoc notes.
+- `decision_log.md` - dated decisions (D001-D023) with evidence.
+- `open_questions.md` - open/answered questions.
+- `roadmap.md` - milestone status.
+- `work_log.md` - dated work log (what ran, where, what happened next).
+- `worklog/evidence/` - committed small JSON/txt evidence from runs.
+- `../reports/results_2026-12-07.md` - consolidated pilot results.
+
+## Reference
+
+- `logo_verification.md` - LoGo PDF claim check.
+- `literature_review.md` / `research_gap.md` - related work.
+- `hardware/` - per-machine env reports. `conversations/` - conversation log.
+- `legacy_kb/` - earlier notes (read-only reference).

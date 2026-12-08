@@ -2,7 +2,7 @@
 experiment:
   name: main_pg19_fixed
   seed: 42
-  notes: "PG19 books subset (shared WT103 vocab). Fixed pattern baseline, 10000 steps."
+  notes: "PG19-large books subset (6000 books, shared WT103 vocab). Fixed pattern baseline, 20000 steps."
 
 model:
   variant: fixed

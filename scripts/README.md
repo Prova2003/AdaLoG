@@ -1,28 +1,24 @@
 # Scripts
 
-Reproducible command-line scripts for AdaLoG.
+Reproducible command-line scripts. Run project/training scripts on **Lab/Home PC** (laptop is authoring only).
 
-## Run only on lab/home PC (never the CPU-only laptop for GPU work)
+## Core
 
-## Current scripts
+- `env_check.py` - record machine/torch/CUDA + pip freeze (`--machine-id`, `--out-dir`).
+- `smoke_toy_train.py` - tiny end-to-end gate: train, eval, checkpoint, resume.
+- `prepare_data.py` - download WikiText-2 raw and build char-level tensors (`data/processed/wikitext2-char/`).
+- `prepare_wt103.py` - download/tokenize WikiText-103 word-level (30k vocab) to `data/processed/wikitext-103-word/` (fast.ai mirror; robust CSV/tar parsing).
+- `prepare_pg19.py` - download a PG19 book subset from the deepmind-gutenberg GCS bucket and tokenize with the shared WT103 vocab to `data/processed/pg19-word/` (`--n-books`, default 6000).
+- `prepare_assoc.py` - generate synthetic associative-recall (MQAR-style) dataset to `data/processed/assoc-rec/`.
+- `train_model.py` - train any M0-M4 LM variant (`--config`, `--out-dir`, `--machine-id`; supports `--resume`, `--seed/--steps/--seq-len/--batch-size` overrides). Logs tqdm, eval/test ppl, routing stats, throughput/VRAM; saves atomic `checkpoints/last.pt` every `ckpt_every` + result.json.
+- `train_assoc.py` - same for the associative-recall task (reports answer-position accuracy + test metrics).
+- `run_matrix.py` - sequentially runs a YAML plan (`--plan configs/plan_*.yaml --machine-id ...`): skips runs with existing result, auto-resumes runs with `checkpoints/last.pt`, streams console to `console.log`, writes FAILED.txt on error, prints a summary. **Crash-safe / resumable** - rerun the same command.
 
-- `env_check.py` — record machine/torch/CUDA info + pip freeze (`--machine-id`, `--out-dir`)
-- `prepare_data.py` — download WikiText-2 and build char-level tokenized tensors
-- `train_model.py` — train any M0-M4 variant (`--config configs/mX_*.yaml`); tqdm progress, eval ppl, routing stats, checkpoint/resume, throughput/VRAM logging
-- `smoke_toy_train.py` — Week-1 gate: tiny causal LM on synthetic tokens; train, eval, checkpoint, resume
-- `collect_hardware.ps1` — hardware/software report (PowerShell)
+## Typical usage
 
-## Planned
+```powershell
+python scripts/prepare_wt103.py
+python scripts/run_matrix.py --plan configs/plan_wt103_s42.yaml --machine-id lab_pc
+```
 
-- `eval.py` — separate evaluation entrypoint
-- `analyze_routing.py` — routing metrics/plots
-
-## Model variants (configs)
-
-- `configs/m0_full.yaml` — M0 full causal (baseline)
-- `configs/m1_local.yaml` — M1 sliding window (baseline)
-- `configs/m2_fixed.yaml` — M2 fixed local/global pattern (baseline)
-- `configs/m3_fusion.yaml` — M3 LoGo-style fusion router
-- `configs/m4_hobr.yaml` — M4 hard one-branch routing (main hypothesis)
-
-All scripts should log config, seed, git commit, and output paths. See `docs/runbooks/` for per-PC instructions.
+All scripts log config, seed, git commit, and output paths. See `docs/runbooks/` for per-machine commands.

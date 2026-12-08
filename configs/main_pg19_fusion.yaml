@@ -2,7 +2,7 @@
 experiment:
   name: main_pg19_fusion
   seed: 42
-  notes: "PG19 books subset. Fusion router, top-k 0.2 + annealing (first 25% of steps), 10000 steps."
+  notes: "PG19-large books subset (6000 books, shared WT103 vocab). Fusion router, top-k rho=0.2 + annealing (25%), 20000 steps."
 
 model:
   variant: fusion

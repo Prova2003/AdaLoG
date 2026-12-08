@@ -1,6 +1,6 @@
-# Open Questions
+﻿# Open Questions
 
-**Last updated:** 2026-12-05 13:00:00 +06:00  
+**Last updated:** 2026-12-08  
 **Rule:** Questions stay open until resolved by evidence, measurement, supervisor input, or explicit decision.
 
 ## Priority Legend
@@ -20,22 +20,23 @@
 
 ## Open Questions
 
-| ID | Priority | Question | Why it matters | Status | Evidence needed | Owner | Target date |
-|---|---|---|---|---|---|---|---|
-| Q001 | P0 | What exact thesis level/format/citation/AI disclosure rules apply? | Affects deliverable and compliance | Open | Supervisor/program instructions | User | ASAP |
-| Q002 | P0 | Is the hard one-branch vs fusion comparison acceptable as the main contribution for supervisor? | Avoids building wrong project | Open | Supervisor confirmation | User | ASAP |
-| Q003 | P0 | What are full lab PC torch/cuda/nvcc details? | Determines training feasibility | Answered | Verified: RTX 3060 12GB, torch 2.15.0+cu132 in Python 3.12 venv (broken conda base diagnosed, not used). `docs/hardware/lab_pc.md` | User | 2026-12-03 |
-| Q004 | P0 | What are home PC disk/torch/cuda/nvcc details? | Determines secondary dev/train role | Answered | Verified: GTX 1660 6GB, torch 2.15.0+cu132 in Python 3.12 venv, CUDA OK. `docs/hardware/home_pc.md` | User | 2026-12-05 |
-| Q005 | P1 | Which small dataset can be used legally and reproducibly within 4 weeks? | Data pipeline and eval validity | Partially answered | WikiText-2 used as plumbing baseline (char-level). Final dataset/task for thesis claims still to decide | User+Assistant | Week 2 |
-| Q006 | P1 | What model size/seq len/batch fits RTX 3060 with no overnight runs? | Run matrix feasibility | Answered (pilot) | 6-layer d=256 seq=256 batch=32: ~100k tok/s full/local, ~45-65k fusion/hobr, <2.1GB VRAM | Assistant | 2026-12-05 |
-| Q007 | P1 | What is the precise router spec (input, logits, temperature, threshold/top-k)? | Implementation and reproducibility | Answered | `src/models/gpt.py`: gate `sigmoid(x @ w_g)`, deterministic top-k selection (k = round(rho*B*T)) per layer, rho=0.2 (D018); threshold mode kept as ablation option | Assistant | 2026-12-05 |
-| Q008 | P1 | How will hard routing be trained (STE/Gumbel/other)? | Stability and validity | Answered | STE (`g = p + (hard - p).detach()`) + deterministic top-k selection (D018); stable in lab v4 runs | Assistant | 2026-12-05 |
-| Q009 | P1 | What is the budget definition? (ρ ratio, top-k, FLOPs cap?) | Claim 5 is ambiguous | Answered (initial) | Target global-token ratio rho=0.2 via adaptive threshold; FLOPs/latency budget still deferred | Assistant | 2026-12-05 |
-| Q010 | P1 | How to handle local-context loss in HOBR? | Major risk vs LoGo fusion | Open | Compare HOBR vs fusion quality on same budget; v4 (top-k): HOBR 5.601 vs fusion 5.403 at frac=0.2 — gap small, need longer runs | Assistant | Week 2-3 |
-| Q011 | P2 | Which eval tasks beyond perplexity are feasible in 4 weeks? | Strength of evidence | Open | Runtime/implementation check | Assistant | Week 3 |
-| Q012 | P2 | How many seeds/runs are feasible? | Statistical credibility | Open | Measured run time; pilot 500-step runs ~40-90s each | Assistant | Week 3 |
-| Q013 | P2 | Should uncertainty estimator be tested as late ablation? | Possible extra contribution | Deferred | Only after core comparison works | Assistant | Week 4 if time |
-| Q014 | P2 | Exact git remote/GitHub repo name and visibility? | Cross-PC sync and backup | Answered | `https://github.com/Prova2003/AdaLoG.git`, branch main | User | 2026-12-03 |
-| Q015 | P3 | Should we use Git LFS for PDFs/checkpoints? | Repo size management | Open | User preference + repo host limits | User | Week 1 |
-| Q016 | P1 | Why did HOBR layer 0 collapse to 100% global while other layers converged? | HOBR stability + fair comparison | Answered | Threshold ratchet instability (gate collapse -> threshold ratchets negative -> eval selection flips). Fixed by top-k selection (D018): lab v4 HOBR ppl 5.601, frac exactly 0.2/layer | Assistant | 2026-12-05 |
-| Q017 | P1 | What final dataset/task/size for the main run matrix? | Main evidence validity | Open | Decision after routing stability + throughput measured; options in `docs/dataset_selection.md` | User+Assistant | Week 2 |
+| ID | Priority | Question | Why it matters | Status | Evidence / answer | Owner |
+|---|---|---|---|---|---|---|
+| Q001 | P0 | What exact thesis level/format/citation/AI disclosure rules apply? | Affects deliverable and compliance | Open | Supervisor/program instructions | User |
+| Q002 | P0 | Is the hard one-branch vs fusion comparison acceptable as the main contribution for supervisor? | Avoids building wrong project | Open | Supervisor confirmation | User |
+| Q003 | P0 | What are full lab PC torch/cuda/nvcc details? | Determines training feasibility | Answered | RTX 3060 12GB, torch 2.15.0+cu132, Python 3.12 venv (`E:\AdaLoG\.venv`). `docs/hardware/lab_pc.md` | User |
+| Q004 | P0 | What are home PC details? | Secondary role | Answered | GTX 1660 6GB, torch 2.15.0+cu132, Python 3.12 venv (`H:\AdaLoG\.venv`). `docs/hardware/home_pc.md` | User |
+| Q005 | P1 | Which dataset(s) for thesis claims? | Eval validity | Answered | Main: WikiText-103 word-level (30k vocab) + PG19-large books (6000, shared vocab) + MQAR associative-recall. WT2 char kept as pilot only. `docs/dataset_selection.md`, D021-D023 | User+Assistant |
+| Q006 | P1 | What model/seq/batch fits RTX 3060 (no overnight)? | Feasibility | Answered | 6L d=256 h=4 d_ff=1024 seq=512 batch=32: full ~5.1 step/s, fusion ~2.9, hobr ~3.0; 20k steps/model ~65-113 min; VRAM <6 GB at seq 512. d=384 too slow (2.2 s/step). | Assistant |
+| Q007 | P1 | Precise router spec? | Reproducibility | Answered | Gate `p=sigmoid(w_gÂ·LN(x))` per token/layer; deterministic top-k by `p` to select exactly `round(rho*B*T)` global tokens; budget annealed `rho_start=1.0 -> rho` over `rho_anneal_frac`. Threshold mode kept as ablation. `src/models/gpt.py` D018/D020 | Assistant |
+| Q008 | P1 | How is hard routing trained? | Stability | Answered | HOBR: STE `g = hard + (p - p.detach())`; output `(1-g)*local + g*global`. Fusion: `(1-p)*local + p*global` on selected set. D018/D020 | Assistant |
+| Q009 | P1 | Budget definition? | Claim precision | Answered | Target global-token ratio `rho` (default 0.2). Realized `frac_global` logged per layer (top-k makes it exact by construction). FLOPs/latency budget deferred. | Assistant |
+| Q010 | P1 | Does HOBR lose too much local context vs fusion? | Core risk | Partially answered (pilot) | MQAR (2 seeds): HOBR 0.999 acc > fusion 0.912 mean (fusion seed-variant). WT2 seq-512 (2 seeds): fusion PPL 3.305 < HOBR 3.347 (small gap). Main matrix will give stronger evidence. | Assistant |
+| Q011 | P2 | Eval tasks beyond perplexity? | Evidence strength | Answered (minimum) | MQAR answer accuracy (decisive long-range retrieval) + LM perplexity (WT103/PG19) + routing stats. Further tasks only if time. | Assistant |
+| Q012 | P2 | How many seeds? | Statistical credibility | Answered (plan) | 6 seeds WT103, 3 seeds PG19, 2 seeds seq-1024, 1 scale-check, 3 seeds assoc (D023). Report mean Â± spread; no overclaim. | Assistant |
+| Q013 | P2 | Uncertainty estimator ablation? | Extra idea | Deferred | Only after main matrix is stable/complete. | Assistant |
+| Q014 | P2 | GitHub repo/remote? | Sync | Answered | `https://github.com/Prova2003/AdaLoG.git` (main). | User |
+| Q015 | P3 | Git LFS for PDFs/checkpoints? | Repo size | Open (low) | Checkpoints stay out of git; PDFs currently tracked as normal files. | User |
+| Q016 | P1 | Why did HOBR collapse (layers -> 100% global / gate~0)? | Stability | Answered | Threshold-ratchet instability under fixed/threshold selection. Fixed by deterministic top-k (D018) + budget annealing (D020). | Assistant |
+| Q017 | P1 | Final dataset/task/size for main matrix? | Main evidence | Answered | WT103 word-level (97.7M train tokens, 30k vocab) 20k steps; PG19-large 6000 books (~300M words, shared vocab) 20k steps; MQAR 8k steps. D021-D023. | User+Assistant |
+| Q018 | P1 | Main-matrix results? | Thesis evidence | Open (running) | Collect per-day MATRIX SUMMARY + result.json; aggregate after completion. | User+Assistant |

@@ -2,7 +2,7 @@
 experiment:
   name: main_wt103_local
   seed: 42
-  notes: "Main run: local window 32 baseline on WikiText-103 word-level. d=384, 6 layers."
+  notes: "Main run: local window 32 baseline on WikiText-103 word-level, d=256, 6 layers, 20000 steps."
 
 model:
   variant: local

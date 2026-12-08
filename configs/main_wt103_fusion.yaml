@@ -2,7 +2,7 @@
 experiment:
   name: main_wt103_fusion
   seed: 42
-  notes: "Main run: fusion router, top-k 0.2 + progressive annealing (first 25% of steps). d=384, 6 layers."
+  notes: "Main run: fusion router on WikiText-103 word-level, d=256, 6 layers, top-k rho=0.2 + annealing (first 25%), 20000 steps."
 
 model:
   variant: fusion

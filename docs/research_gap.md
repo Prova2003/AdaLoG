@@ -1,46 +1,41 @@
-# Research Gap (Working)
+# Research Gap
 
-**Last updated:** 2026-12-02 12:16:42 +06:00  
-**Status:** Draft; grounded in local LoGo verification and local paper inventory. Not final.
+**Last updated:** 2026-12-08  
+**Status:** Grounded in local LoGo verification + pilot evidence. Not a novelty claim.
 
-## 1. Problem Gap
+## 1. Problem
 
 Full attention is expensive for long contexts; local attention is cheap but misses long-range dependencies; fixed hybrids are rigid. The supervisor goal asks for a **dynamic router that switches between local and global attention based on context**.
 
-## 2. What Existing Work Already Covers
+## 2. What prior work already covers
 
-| Area | Covered by prior work | Evidence status |
+| Area | Covered by | Evidence |
 |---|---|---|
-| Fixed sparse/local-global patterns | Longformer, BigBird, etc. | Legacy KB / to verify |
-| Content-based sparse routing | Routing Transformer, etc. | Partial local verification |
-| Dynamic trainable sparse attention | NSA, MoBA, DSA, DAM, TCA etc. | Partial/local inventory; verify per paper |
-| Token-level local/global routing with fusion | **LoGo** | Verified local PDF |
+| Fixed/local-global sparse patterns | Longformer, BigBird etc. | legacy KB / to verify in detail |
+| Content-based / dynamic sparse routing | Routing Transformer, NSA, MoBA, DSA, DAM, TCA | partial local inventory |
+| Token-level local/global routing with fusion + budget | **LoGo** | verified local PDF (`docs/logo_verification.md`) |
 
-## 3. Gap Relevant to This Project
+**Implication:** this project does **not** claim the first token-level local/global router (LoGo exists).
 
-LoGo already demonstrates token-level learned local/global routing. Therefore the gap is **not** "first token-level local/global router".
+## 3. Project gap (what we actually test)
 
-The project-relevant gap is a **small-scale, controlled, reproducible comparison** of:
+A small-scale, controlled, reproducible comparison of:
+- **Fusion** (LoGo-style: selected tokens mix local+global) vs
+- **HOBR** (hard one-branch: local OR global per token, STE) vs
+- **Full / Local / Fixed** baselines,
+under a fixed 20% global budget, with routing-behavior analysis, on (a) a controlled long-range recall task (MQAR) and (b) real LM corpora (WT103, PG19-long-range).
 
-- **LoGo-style fusion routing** (local always available; selected tokens fuse local+global)
-- **Hard one-branch routing (HOBR)** (token uses local-only OR global-only)
-- Against fixed/local/full baselines
+## 4. What the evidence so far says
 
-under a strict 4-week, single-GPU, no-overnight constraint.
-
-## 4. Specific Uncertainties to Resolve
-
-| Uncertainty | Why important | How to resolve |
+| Question | Pilot evidence (2 seeds) | Status |
 |---|---|---|
-| Does HOBR lose too much local context compared to fusion? | Core risk of claim 1/2/4 | Implement both; compare perplexity and routing behavior |
-| Can hard routing be trained stably in small scale? | Practical feasibility | STE/Gumbel toy tests; report instability if occurs |
-| Is "uncertainty estimator" better than simple gate? | Screenshot claim 3 | Defer until defined; only ablation if time |
-| What does "fixed computational budget" mean precisely? | Screenshot claim 5 ambiguous | Define as ratio/top-k/FLOPs/latency; log realized values |
-| Can we get meaningful signal at small model/data scale? | 4-week constraint | Smoke tests; honest null/limited result acceptable |
+| Can hard routing be trained stably? | Yes with top-k + budget annealing (D018/D020); threshold/ratchet collapsed | Answered (pilot) |
+| Does HOBR lose too much vs fusion? | MQAR: HOBR 0.9996 > fusion 0.9824 (and more seed-stable). WT2 seq-512: fusion 3.305 < HOBR 3.347 PPL (small gap) | Mixed / promising — main matrix needed |
+| Can routers match full at 20% budget? | MQAR: yes (HOBR ≈ full, local fails). WT2: routers beat local/full | Pilot yes; main pending |
+| Wall-clock speedup? | No (naive global). Not claimed. | Answered (negative for this impl) |
 
-## 5. Defensible Contribution (if executed well)
+## 5. Defensible contribution (if main matrix confirms)
 
-- Clear implementation of context-based dynamic routing for supervisor goal.
-- Controlled comparison table: Full / Local / Fixed / Fusion / HOBR.
-- Evidence-backed analysis of quality-compute-routing behavior.
-- Honest limitation report; no overclaim.
+- A clear, reproducible implementation of context-routed local/global attention (5 variants, one codebase).
+- Evidence that hard one-branch routing is trainable and competitive with fusion under an exact budget.
+- Routing-behavior analysis + honest compute/limitation reporting.

@@ -1,116 +1,95 @@
-# Dynamic Local-Global Attention Routing (Thesis Project)
+# Dynamic Local-Global Attention Routing (AdaLoG) — Thesis Project
 
-> **Status:** Planning / early implementation setup. No results claimed.  
-> **Last updated:** 2026-12-02 12:16:42 +06:00  
-> **Workspace:** intended for use across **Home PC**, **Lab PC**, and **Current laptop**.
+> **Status:** Main 15-day experiment matrix is running on Lab PC (daily, no-overnight). Pilot evidence is complete and documented; main-run results will be recorded as they arrive. No main-matrix results claimed yet.  
+> **Last updated:** 2026-12-08 (documentation audit)  
+> **Workspace:** **Laptop** = authoring/docs only (no project training). **Lab PC** = main GPU runs. **Home PC** = small smoke/verification only.
 
 ## 1. Project Summary
 
-This project studies a **context-based dynamic router** for a small decoder-only Transformer language model. The router decides, per token and per layer, whether attention should use **local** context (sliding window) or **global** context (full causal attention), as requested by the supervisor.
+This project studies a **context-based dynamic router** for a small decoder-only Transformer language model. The router decides, per token and per layer, how much **global** (full causal) attention to use versus **local** (sliding-window) attention, as requested by the supervisor.
 
 **Core research direction (verified, user-reported):** build and evaluate a dynamic router that switches between local and global attention based on context.
 
-**Current recommended design direction (verified, user-confirmed 2026-12-02):**
-- **Main hypothesis:** Hard One-Branch Routing (HOBR) — each token uses *either* local-only *or* global-only attention output.
-- **Mandatory baselines:** Full causal attention, Local-only sliding window, Fixed local/global hybrid, Fusion router (LoGo-style: local always available; selected tokens fuse local+global).
-- **Deferred / not primary novelty claims:** "uncertainty estimator" and ambiguous "fixed computational budget" wording. These must be precisely defined and measured before being claimed.
+**Design (current, implemented):**
+- **M0 Full** — full causal attention (upper baseline).
+- **M1 Local** — sliding-window local attention only (window = 32 tokens).
+- **M2 Fixed** — fixed hybrid: even layers local, odd layers full (no router).
+- **M3 Fusion** — learned router; selected tokens fuse local+global (`(1-p)*local + p*global`), others local-only (LoGo-style baseline).
+- **M4 HOBR (main hypothesis)** — learned router; each token takes local-only OR global-only via hard selection + straight-through estimator (STE).
+- **Budget control:** deterministic **top-k** selection gives an exact global-token fraction `rho` (default 0.2 = 20%). Routers use **progressive budget annealing** (`rho_start=1.0 -> rho` over the first `rho_anneal_frac` of training) so the gate learns before the budget tightens (D020). The adaptive-threshold mechanism is kept in code as an ablation option but is not the main recipe.
+- **Deferred / not claimed:** "uncertainty estimator"; any wall-clock speedup (the implementation computes global attention naively, not query-sparse); SOTA claims.
 
 ## 2. Verified vs Not Verified
 
 | Item | Status | Evidence |
 |---|---|---|
-| Supervisor goal: dynamic router switching local/global based on context | **Verified (user-reported)** | Conversation log C001 |
-| Deadline: ~4 weeks total | **Verified (user-reported)** | Conversation log C001 |
-| Lab access: 5 days/week, 6-7 hrs/day, no overnight | **Verified (user-reported)** | Conversation log C001 |
-| Screenshot 5-point claim transcription accurate | **Verified (user-reported)** | Conversation log C001 |
+| Supervisor goal: dynamic router switching local/global based on context | **Verified (user-reported)** | `docs/conversations/conversation_log.md` C001 |
+| Lab access: 5 days/week, 6-7 hrs/day, no overnight | **Verified (user-reported)** | C001 |
 | LoGo mechanism facts used in claim check | **Verified (local PDF extraction)** | `literature/papers/2608.29539v1.pdf`, `docs/logo_verification.md` |
-| Current laptop hardware | **Verified (probed)** | `docs/hardware/laptop_current.md` |
-| Lab GPU PC hardware | **Partially verified** | `docs/hardware/lab_pc.md` |
-| Home PC hardware | **Partially verified** | `docs/hardware/home_pc.md` |
-| Dataset choice | **To define** | `docs/dataset_selection.md` |
-| Final model size / seq len / batch / run matrix | **To measure** | Throughput/VRAM smoke tests |
-| Any novelty claim beyond controlled comparison | **To test / verify** | Implementation + results + literature verification |
+| Laptop / Lab PC / Home PC hardware + env | **Verified** | `docs/hardware/` (RTX 3060 12 GB lab; GTX 1660 6 GB home; clean Python 3.12 + torch 2.15.0+cu132 venvs) |
+| M0-M4 implemented in one shared codebase; smoke + pilot runs complete | **Verified (measured)** | `src/models/gpt.py`, `scripts/train_model.py`, `reports/results_2026-12-07.md`, `docs/worklog/evidence/` |
+| Routing recipe (top-k + budget annealing) stabilizes routers | **Verified on pilots** | D018/D020; MQAR full=1.0 local=0.08 hobr=0.999 fusion=0.82-0.98 (2 seeds, 20% budget) |
+| Main 15-day matrix (WT103/PG19/seq1024/scale8) | **Running / not yet reported** | `docs/runbooks/main_run_lab.md`, D023 — results recorded as they arrive |
+| Any novelty/speedup/SOTA claim | **Not claimed** | naive global branch (no query-sparse kernel); wall-clock slower than full/local |
 
 ## 3. Repository Structure
 
 ```text
-thesis/
+AdaLoG/
   README.md
-  .gitignore
-  configs/                  # Experiment/model/data/training configs
-  data/                     # Raw/interim/processed/external data (large files ignored)
-  docs/                     # All project documentation
-    conversations/          # Conversation logs/summaries
-    hardware/               # Hardware reports per machine
-    legacy_kb/              # Preserved old knowledge_base files (read-only reference)
-    notes/                  # Working notes
-  experiments/              # Run outputs, logs, checkpoints (ignored by git)
-  literature/
-    papers/                 # PDF papers
-    notes/                  # Paper reading notes
-    summaries/              # Structured summaries
-  logs/                     # General logs (ignored)
-  models/                   # Saved/exported model artifacts (ignored)
-  notebooks/                # Exploration/analysis notebooks
-  reports/                  # Figures/tables/generated reports
-  scripts/                  # Setup, data prep, train/eval, utility scripts
-  src/                      # Source code
-    data/                   # Dataset loading/preprocessing
-    evaluation/             # Metrics, eval loops, analysis
-    models/                 # Model/backbone/attention implementations
-    routing/                # Router, gating, budget control
-    training/               # Training loop, optimizer, scheduler
-    utils/                  # Logging, seed, checkpoint, config utilities
-  tests/                    # Unit/integration tests
+  configs/                  # YAML configs + run-matrix plans (the experiment definitions)
+  data/                     # raw/interim/processed (gitignored; prepared on the run machine)
+  docs/                     # source-of-truth documentation
+    conversations/          # conversation log
+    hardware/               # per-machine hardware/env reports
+    runbooks/               # exact commands for Lab/Home sessions
+    worklog/evidence/       # small committed JSON evidence from runs
+    legacy_kb/              # preserved earlier notes (read-only reference)
+  literature/               # papers/notes/summaries
+  reports/                  # result tables/analysis (pilot_2026-12-05, results_2026-12-07)
+  scripts/                  # data prep, training, matrix runner, env/smoke checks
+  src/
+    models/gpt.py           # shared GPT + M0-M4 attention/router (the core implementation)
+    utils/                  # logging/seed/checkpoint/config helpers
+  tests/                    # (placeholder; smoke/run scripts used so far)
 ```
+
+Large artifacts are **not** in git: `data/`, run outputs, and checkpoints (`*.pt`) live on the run machine (`E:\AdaLoG\runs\...` / `H:\AdaLoG\runs\...`). Only small evidence JSON/text is committed under `docs/worklog/evidence/`.
 
 ## 4. Key Documents
 
 - Project context: `docs/project_context.md`
-- Novelty/design spec: `docs/novelty_and_design_spec.md`
-- LoGo verification: `docs/logo_verification.md`
-- Literature review: `docs/literature_review.md`
-- Research gap: `docs/research_gap.md`
-- Model details: `docs/model_details.md`
-- Dataset selection: `docs/dataset_selection.md`
-- Methodology plan: `docs/methodology_plan.md`
-- Decision log: `docs/decision_log.md`
-- Open questions: `docs/open_questions.md`
-- Roadmap: `docs/roadmap.md`
-- Work log: `docs/work_log.md`
-- Conversation log: `docs/conversations/conversation_log.md`
-- Hardware: `docs/hardware/`
+- Novelty/design spec (claims vs evidence): `docs/novelty_and_design_spec.md`
+- LoGo verification (closest prior work): `docs/logo_verification.md`
+- Literature / gap: `docs/literature_review.md`, `docs/research_gap.md`
+- Model + method (as implemented): `docs/model_details.md`, `docs/methodology_plan.md`
+- Datasets & selection rationale: `docs/dataset_selection.md`
+- Decisions / open questions / roadmap: `docs/decision_log.md`, `docs/open_questions.md`, `docs/roadmap.md`
+- Dated work log: `docs/work_log.md`
+- Runbooks (exact commands): `docs/runbooks/main_run_lab.md`, `docs/runbooks/home_session1_smoke.md`
+- Results (pilot + consolidated): `reports/pilot_2026-12-05.md`, `reports/results_2026-12-07.md`
+- Hardware/env: `docs/hardware/`
 
-## 5. 4-Week Plan (High Level)
+## 5. Current Status (2026-12-08)
 
-| Week | Focus | Exit gate |
-|---|---|---|
-| Week 1 | Evidence verification, spec definition, env setup, data smoke test | Toy baseline trains + checkpoint/resume works |
-| Week 2 | Implement baselines + fusion router + hard one-branch router + tests | All 5 configs run on tiny data; tests pass |
-| Week 3 | Lab throughput measurement, freeze run matrix, minimum viable comparison | Core runs complete with checkpoints/logs |
-| Week 4 | Evaluation, routing analysis, compute reporting, honest write-up | Tables/plots/report with limitations and evidence |
+- **Done (verified):** repo + envs on lab/home; shared M0-M4 implementation; smoke + pilot matrix; routing bug fixed (sign/top-k) and HOBR stabilized; budget annealing (D020) gives decisive MQAR result (HOBR 0.999 acc at 20% global, local 0.08, full 1.0). Evidence in `reports/results_2026-12-07.md`.
+- **Running now:** 15-day main matrix on Lab PC (one-command-per-day, crash-safe). Schedule & exact commands: `docs/runbooks/main_run_lab.md`.
+- **Pending:** record main-run evidence as it lands; Home PC smoke evidence (commands in `docs/runbooks/home_session1_smoke.md`); final write-up/plots after the matrix.
 
-## 6. Working Rules (No-Assumption Policy)
+## 6. How the runs work (plain language)
 
-- Do not claim novelty without literature verification and experimental evidence.
-- Do not claim speedup without measured latency/FLOPs/memory reporting.
-- Mark every decision as **Verified / To measure / To define / To test**.
-- Log all work with date/time in `docs/work_log.md`.
-- Record major decisions in `docs/decision_log.md`.
-- Keep raw/large data and checkpoints out of git; track configs, code, docs, and small metadata.
+- Each run trains one model variant on one dataset with one random seed and writes `result.json`, `metrics.jsonl`, a `run_meta.json`, and periodic checkpoints under `<out_dir>/checkpoints/` (atomic `last.pt` every 1000 steps, plus step checkpoints).
+- The matrix runner (`scripts/run_matrix.py`) executes a YAML plan sequentially: it **skips** a run whose `result.json` already exists, and it **auto-resumes** a run that has `checkpoints/last.pt` (passes `--resume`). After a crash/shutdown, rerun the *same* command — finished runs are skipped and the interrupted one continues (at most ~1000 steps lost).
+- This is why the lab day is one unattended command: start it, let it chain, and if the PC stops, rerun the same command.
 
-## 7. Cross-PC Workflow
+## 7. Working Rules (No-Assumption Policy)
 
-1. Pull latest repo before working: `git pull`
-2. Record machine in work log.
-3. Save hardware report in `docs/hardware/reports/` when environment changes.
-4. Put datasets/checkpoints on lab D:/E: (C: has ~33 GB free). Track only metadata/configs in git.
-5. Commit small, documented changes with clear messages.
-6. Push at end of session: `git push`
+- Do not claim novelty/speedup without measured evidence; report negative/unstable results honestly.
+- Mark decisions/claims as Verified / To measure / To define / To test (see `docs/decision_log.md`).
+- Log work with date/time in `docs/work_log.md`; keep large data/checkpoints out of git.
 
-## 8. Safety / Integrity
+## 8. Cross-PC Workflow
 
-- No fabricated results.
-- No plagiarism; cite papers and sources.
-- Respect dataset licenses.
-- Disclose AI assistance per university/supervisor policy (**To define**).
+1. **Laptop (author):** edit code/docs/configs → `git commit` → `git push`.
+2. **Lab/Home (run):** `git pull` → activate venv → run the exact command from the runbook → copy small evidence into `docs/worklog/evidence/` → commit/push evidence (never commit `*.pt` or data).
+3. Datasets/checkpoints stay on the machine drive (`E:\AdaLoG\...` lab, `H:\AdaLoG\...` home).
